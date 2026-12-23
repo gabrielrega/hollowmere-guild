@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hollowmere Guild</title>
+<meta name="claude:search" content="A cozy low-poly 3D fantasy idle game about running an adventurers' guild. The player picks a party, packs supplies and sends them on contracts that take real minutes or hours, answers ravens from the road, then reads the report when they return. Dark green and brass look, an isometric guildhall and a small world map. Also known as an idle game, waiting game or guild management game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A cozy fantasy guild game in real time: send adventurers out, answer their ravens, and be there when they come home.">
+<meta name="theme-color" content="#111919">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hollowmere Guild">
+<meta property="og:description" content="A cozy fantasy guild game in real time: send adventurers out, answer their ravens, and be there when they come home.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='3' y='3' width='58' height='58' rx='12' fill='%231f3a32' stroke='%23e3b55e' stroke-width='4'/><text x='32' y='46' font-family='Georgia,serif' font-size='38' text-anchor='middle' fill='%23e3b55e'>H</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=IM+Fell+English+SC&display=swap">
+<style>
+/* Look carried over from Hollowmere Curios: full-bleed 3D diorama, brass HUD strip, one sheet docked at the foot */
+:root{
+  --ink:#111919;
+  --panel:#192323;
+  --panel-hi:#223030;
+  --line:#33443f;
+  --brass:#e3b55e;
+  --brass-deep:#9c7432;
+  --parch:#efe5cd;
+  --muted:#a2ae9f;
+  --rose:#e2725f;
+  --leaf:#95cb7e;
+  --bubble-ink:#2a2116;
+  --scrim:rgba(8,13,13,.6);
+  --star-empty:rgba(239,229,205,.22);
+  --sign:#1f3a32;
+  --sign-deep:#16291f;
+  --chain:#4a4840;
+  --scrim-strong:rgba(9,14,14,.84);
+  --v-tint-good:rgba(149,203,126,.12);
+  --v-tint-bad:rgba(226,114,95,.14);
+  --f-display:"IM Fell English SC","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --f-body:"Alegreya Sans","Gill Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:var(--ink);color:var(--parch);font-family:var(--f-body);font-size:15px;line-height:1.4;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid var(--parch);outline-offset:2px}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bubbles{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.bubble{position:absolute;left:0;top:0;padding:5px 10px;border-radius:12px;background:var(--parch);color:var(--bubble-ink);font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4);will-change:transform}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:var(--parch);transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.bubble.good,.bubble.bad,.bubble.meh{font-size:15px;padding:6px 12px 6px 9px;display:flex;align-items:center;gap:6px}
+.bubble.good{background:var(--leaf);color:var(--ink)} .bubble.good::after{background:var(--leaf)}
+.bubble.bad{background:var(--rose);color:var(--ink)} .bubble.bad::after{background:var(--rose)}
+.bubble.meh{background:var(--muted);color:var(--ink)} .bubble.meh::after{background:var(--muted)}
+.bubble svg{width:16px;height:16px;flex:none}
+.float{position:absolute;font-family:var(--f-display);font-size:26px;color:var(--brass);text-shadow:0 2px 8px rgba(0,0,0,.7);animation:floatUp 1.4s ease-out forwards;white-space:nowrap}
+.float.loss{color:var(--rose)}
+@keyframes floatUp{from{transform:translate(-50%,-50%);opacity:1}to{transform:translate(-50%,-220%);opacity:0}}
+
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;z-index:10;padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:linear-gradient(to bottom,rgba(9,14,14,.9),rgba(9,14,14,.55) 70%,rgba(9,14,14,0));pointer-events:none}
+.hud-in{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:900px;margin:0 auto}
+.hud-day{display:flex;flex-direction:column;gap:2px;min-width:0}
+.day{font-family:var(--f-display);font-size:25px;color:var(--brass);line-height:1}
+.tod{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.hud-right{display:flex;align-items:center;gap:8px}
+.gold{display:flex;align-items:center;gap:6px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;background:rgba(17,25,25,.75);border:1px solid var(--line);padding:3px 11px 3px 6px;border-radius:999px}
+.gold.neg span{color:var(--rose)}
+.coin{width:18px;height:18px;flex:none}
+.icon-btn{pointer-events:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(17,25,25,.75);display:grid;place-items:center;cursor:pointer;color:var(--parch)}
+.icon-btn svg{width:20px;height:20px}
+.dayline{max-width:900px;height:3px;margin:9px auto 0;background:rgba(239,229,205,.12);border-radius:2px;overflow:hidden}
+.dayline i{display:block;height:100%;width:0;background:var(--brass);transition:width .6s}
+
+/* Toasts */
+#toasts{position:fixed;left:0;right:0;top:calc(var(--hud-h,70px) + 4px);z-index:15;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.toast{background:rgba(17,25,25,.94);border:1px solid var(--line);color:var(--parch);padding:8px 14px;border-radius:12px;font-size:14px;max-width:440px;text-align:center;text-wrap:balance;animation:toast 3.6s forwards}
+.toast b{color:var(--brass)}
+@keyframes toast{0%{opacity:0;transform:translateY(-6px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+
+/* Sheets */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--panel);border-top:1px solid var(--brass-deep);border-radius:20px 20px 0 0;box-shadow:0 -14px 34px rgba(0,0,0,.45);padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet:not([hidden]){animation:rise .28s ease-out}
+@keyframes rise{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}
+.sheet-in{max-width:520px;margin:0 auto}
+@media (min-width:720px){
+  .sheet{left:50%;right:auto;width:560px;transform:translateX(-50%);bottom:16px;border-radius:20px;border:1px solid var(--brass-deep);padding-bottom:14px}
+}
+.eyebrow{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h2,h3{font-family:var(--f-display);font-weight:400;color:var(--brass);margin:0;text-wrap:balance}
+h2{font-size:26px;line-height:1.05}
+h3{font-size:19px}
+
+.btn{appearance:none;border:0;font-weight:800;font-size:16px;min-height:50px;padding:0 18px;border-radius:13px;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--brass);color:var(--ink)}
+.btn.secondary{background:var(--panel-hi);color:var(--brass);border:1px solid var(--brass-deep)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--rose);border:1px solid var(--rose)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn:active:not(:disabled){transform:translateY(1px)}
+
+.note{font-size:14px;color:var(--muted);margin:12px 0 0;text-wrap:pretty}
+.note b{color:var(--parch)}
+.warn{font-size:14px;color:var(--rose);border:1px solid var(--rose);border-radius:12px;padding:9px 12px;margin:12px 0 0}
+.mrow{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.m-name b{display:block;font-size:15px;line-height:1.2}
+.m-name span{font-size:12px;color:var(--muted)}
+.m-num{text-align:right;font-variant-numeric:tabular-nums}
+.m-num b{display:block;font-size:17px}
+.m-num .tag{display:inline-block;margin-top:2px}
+.buy{min-height:42px;padding:0 14px;font-size:14px}
+.ucard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ucard b{font-size:16px}
+.ucard p{grid-column:1;margin:0;font-size:13px;color:var(--muted);text-wrap:pretty}
+.ucard .btn{grid-row:1 / span 2;grid-column:2;min-height:44px;font-size:14px}
+
+.rep{pointer-events:auto;display:flex;align-items:center;gap:5px;background:rgba(17,25,25,.75);border:1px solid var(--line);border-radius:999px;padding:5px 9px 5px 7px;margin:0;cursor:pointer;color:var(--parch)}
+.rep-stars{display:flex;gap:1px}
+.rep-stars svg{width:13px;height:13px;display:block}
+.rep-stars .st-bg{fill:var(--star-empty)}
+.rep-stars .st-fg{fill:var(--brass)}
+.rep-num{font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;color:var(--brass);min-width:2.2ch;text-align:right}
+.repnow{font-size:15px}
+.repnow b{color:var(--brass)}
+.tiers{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px}
+.tiers li{display:grid;grid-template-columns:44px 1fr;gap:10px;font-size:14.5px;align-items:baseline;color:var(--muted)}
+.tiers li b{font-family:var(--f-display);font-weight:400;font-size:18px;color:var(--muted)}
+.tiers li.on{color:var(--parch)}
+.tiers li.on b{color:var(--brass)}
+/* Title screen: the shop at dusk behind a hanging signboard, menu at the foot */
+.title{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:20px;overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));transition:opacity .7s ease}
+.title::before,.title::after{content:"";position:fixed;left:0;right:0;z-index:-1;pointer-events:none}
+.title::before{top:0;height:48%;background:linear-gradient(to bottom,var(--scrim-strong),rgba(9,14,14,0))}
+.title::after{bottom:0;height:44%;background:linear-gradient(to top,var(--scrim-strong),rgba(9,14,14,0))}
+.title.leaving{opacity:0;pointer-events:none}
+.title.leaving .sign-wrap{translate:0 -70px;transition:translate .7s ease-in}
+.title-top{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:560px}
+.sign-wrap{--drop:clamp(26px,6vh,56px);position:relative;width:min(100%,480px);padding-top:var(--drop);transform-origin:50% 0;animation:swing 7s ease-in-out infinite,signIn .9s cubic-bezier(.2,1.3,.4,1)}
+.sign-wrap::before,.sign-wrap::after{content:"";position:absolute;top:0;width:4px;height:calc(var(--drop) + 12px);border-radius:2px;background:repeating-linear-gradient(to bottom,var(--chain) 0 6px,transparent 6px 9px)}
+.sign-wrap::before{left:20%}
+.sign-wrap::after{right:20%}
+.sign{position:relative;background:linear-gradient(var(--sign),var(--sign-deep));border:2px solid var(--brass-deep);border-radius:14px;padding:20px 18px 16px;box-shadow:0 20px 44px rgba(0,0,0,.55),inset 0 0 0 7px var(--sign),inset 0 0 0 8px rgba(227,181,94,.4)}
+.sign::before,.sign::after{content:"";position:absolute;top:6px;width:10px;height:10px;border-radius:50%;background:var(--brass);box-shadow:inset 0 -2px 0 var(--brass-deep);translate:-3px 0}
+.sign::before{left:20%}
+.sign::after{right:20%;translate:3px 0}
+.sign-name{margin:0;font-family:var(--f-display);font-weight:400;color:var(--brass);line-height:.92;font-size:clamp(44px,13.5vw,76px);text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sign-sub{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;font-family:var(--f-display);color:var(--parch);font-size:clamp(17px,4.8vw,22px);letter-spacing:.3em;padding-left:.3em;text-transform:uppercase}
+.sign-sub::before,.sign-sub::after{content:"";height:1px;width:clamp(28px,10vw,64px);background:var(--brass-deep)}
+.sign-wares{margin-top:10px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.title-tag{margin:18px 0 0;max-width:32ch;font-size:16px;line-height:1.4;color:var(--parch);text-shadow:0 1px 10px rgba(0,0,0,.9);text-wrap:balance}
+.title-menu{width:100%;max-width:400px;display:flex;flex-direction:column;gap:6px}
+.title-actions{display:grid;gap:10px}
+.title-actions .btn.primary{min-height:60px;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.title-actions .btn small{font-size:12.5px;font-weight:700;opacity:.72;font-variant-numeric:tabular-nums}
+.title-actions .btn.ghost{background:rgba(17,25,25,.66);color:var(--parch);border-color:var(--line)}
+.title-actions .btn.danger{background:rgba(17,25,25,.75)}
+.title-foot{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--muted)}
+.link-btn{background:none;border:0;padding:10px 6px;color:var(--parch);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--brass-deep);text-underline-offset:4px}
+#hud,#toasts{transition:opacity .6s}
+body.titling #hud,body.titling #toasts{opacity:0;visibility:hidden}
+@keyframes swing{0%,100%{rotate:-.8deg}50%{rotate:.8deg}}
+@keyframes signIn{from{translate:0 -40px;opacity:.4}to{translate:0 0;opacity:1}}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow-y:auto;background:var(--scrim);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--brass-deep);outline:1px solid rgba(227,181,94,.2);outline-offset:-8px;border-radius:22px;padding:26px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:rise .35s ease-out}
+.card h1{font-family:var(--f-display);font-weight:400;font-size:40px;line-height:.98;color:var(--brass);margin:6px 0 12px;text-wrap:balance}
+.card p{margin:0 0 12px;font-size:15.5px;text-wrap:pretty}
+.card ol{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}
+.card ol li{counter-increment:s;display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:14.5px;color:var(--parch)}
+.card ol li::before{content:counter(s);font-family:var(--f-display);color:var(--brass);font-size:18px;line-height:1.1}
+.goal{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.card-actions{display:grid;gap:8px;margin-top:16px}
+.err{color:var(--rose)}
+.icon{width:46px;height:46px;flex:none;border-radius:11px;background:radial-gradient(circle at 50% 38%,var(--line),var(--panel));display:grid;place-items:center;overflow:hidden}
+.icon img{width:46px;height:46px;display:block}
+
+/* ---- Guild additions ---- */
+[hidden]{display:none!important}
+.hud-day{pointer-events:auto}
+.gold,.rep{height:34px}
+@media (max-width:480px){.day{font-size:21px}.hud-right{gap:6px}.hud-in{gap:6px}.rep-stars svg{width:11px;height:11px}.rep{padding-inline:7px}}
+@media (min-width:1000px){.hud-in{max-width:none}}
+#main{display:flex;flex-direction:column;height:56%;padding-top:0;padding-bottom:0}
+#main .sheet-in{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;width:100%}
+#nav{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line);margin:0 -6px;flex:none}
+#nav button{position:relative;border:0;background:none;color:var(--muted);font-weight:700;font-size:13px;padding:10px 0 9px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#nav button[aria-selected=true]{color:var(--brass);box-shadow:inset 0 -2px 0 var(--brass)}
+#nav i{position:absolute;top:5px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--rose);color:var(--ink);font:800 12px/18px var(--f-body)}
+#body{overflow-y:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain;margin:0 -6px;padding:12px 6px calc(18px + env(safe-area-inset-bottom,0px))}
+@media (min-width:720px){#main{height:60%;padding-bottom:0}}
+@media (min-width:1000px){#main{left:auto;right:16px;transform:none;top:86px;height:auto;width:440px}#main:not([hidden]){animation:none}}
+.viewbtn{position:fixed;z-index:11;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(17,25,25,.82);font-weight:700;font-size:14px;cursor:pointer;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(56% + 10px)}
+.viewbtn svg{width:19px;height:19px;fill:none;stroke:var(--brass);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:720px){.viewbtn{bottom:calc(60% + 26px)}}
+@media (min-width:1000px){.viewbtn{right:auto;left:20px;bottom:20px}}
+.row-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 2px}
+.row-h:first-child{margin-top:0}
+.row-h small{color:var(--muted);font-size:13px;text-align:right}
+.q{display:block;width:100%;text-align:left;background:var(--panel-hi);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;cursor:pointer}
+.q:active{background:var(--line)}
+.q.deep{background:linear-gradient(100deg,#2b2340,#1f2c33);border-color:#5a4c86}
+.q.rescue{border-color:var(--rose)}
+.q[disabled]{opacity:.6;cursor:default}
+.q-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.q-top b{font-family:var(--f-display);font-weight:400;font-size:20px;line-height:1.1;color:var(--parch)}
+.q-top span{font-weight:800;color:var(--brass);white-space:nowrap;font-variant-numeric:tabular-nums}
+.q p{margin:3px 0 8px;font-size:14px;color:var(--muted);text-wrap:pretty}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(162,174,159,.12);color:var(--parch);white-space:nowrap}
+.chip.t{background:rgba(227,181,94,.14);color:var(--brass)}
+.chip.p{background:var(--v-tint-bad);color:#f0a294}
+.chip.ok{background:var(--v-tint-good);color:var(--leaf)}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;color:var(--muted);font-size:14px}
+.empty b{color:var(--parch)}
+.bar{height:6px;border-radius:3px;background:rgba(239,229,205,.12);overflow:hidden;margin:9px 0 7px}
+.bar i{display:block;height:100%;background:var(--brass);border-radius:3px}
+.bar.xp{height:4px;margin:6px 0 0}.bar.xp i{background:var(--leaf)}
+.faces{display:flex}
+.face{width:46px;height:46px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#40574f,var(--panel));overflow:hidden;flex:none;position:relative;border:1px solid var(--line)}
+.face img{width:100%;height:100%;display:block}
+.faces .face+.face{margin-left:-10px}
+.faces .face{width:40px;height:40px}
+.trip{background:var(--panel-hi);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
+.trip.home{border-color:var(--leaf)}
+.trip.raven{border-color:var(--brass)}
+.trip-h{display:flex;gap:12px;align-items:center}
+.trip-h>div:last-child{flex:1;min-width:0}
+.trip-h b{display:block;font-family:var(--f-display);font-weight:400;font-size:19px;line-height:1.1}
+.trip-h span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.trip .btn{margin-top:10px;min-height:46px}
+.letter{list-style:none;margin:0;padding:0;font-size:14px;color:var(--muted)}
+.letter li{padding:5px 0 5px 14px;position:relative;text-wrap:pretty}
+.letter li::before{content:"";position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--brass-deep)}
+.letter li.good::before{background:var(--leaf)}.letter li.bad::before{background:var(--rose)}
+.letter li:last-child{color:var(--parch)}
+details.log{margin-top:6px}
+summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--brass);min-height:32px;display:flex;align-items:center}
+.h{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.h .face{width:52px;height:52px}
+.h b{font-size:16px;line-height:1.2}
+.h small{display:block;font-size:13px;color:var(--muted)}
+.h .st{font-size:13px;font-weight:700;text-align:right;color:var(--leaf);font-variant-numeric:tabular-nums}
+.h .st.tired{color:var(--brass)}.h .st.hurt,.h .st.lost{color:var(--rose)}.h .st.away{color:var(--muted)}
+.h .btn,.ucard .btn,.mrow .btn{min-height:44px;font-size:14px;padding:0 12px}
+.ucard .chip{justify-self:end}
+.wall{font-family:var(--f-display);color:var(--muted);font-size:17px;margin:6px 0 0}
+.glass{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.glass .btn{min-height:44px;padding:0;font-size:14px}
+/* Planner */
+#plan{height:86%;z-index:20;display:flex;flex-direction:column;padding-bottom:0}
+#plan .sheet-in{width:100%;display:flex;flex-direction:column;min-height:0;flex:1}
+#planBody{overflow-y:auto;flex:1;min-height:0;margin:0 -6px;padding:0 6px 12px}
+#planFoot{flex:none;padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+@media (min-width:1000px){#plan{left:auto;right:16px;transform:none;top:86px;height:auto;width:440px}}
+.pl-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-bottom:10px}
+.pl-h h2{color:var(--parch)}
+.pl-h p{margin:4px 0 0;font-size:14.5px;color:var(--muted);text-wrap:pretty}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.pick button{position:relative;border:1px solid var(--line);background:var(--panel-hi);border-radius:14px;padding:8px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;text-align:center}
+.pick .face{width:60px;height:60px;border:0}
+.pick b{font-size:14px;line-height:1.15}
+.pick small{font-size:13px;color:var(--muted);line-height:1.2}
+.pick .help{color:var(--leaf);font-weight:700}
+.pick button[aria-pressed=true]{border-color:var(--brass);background:#2c3a33;box-shadow:inset 0 0 0 1px var(--brass)}
+.pick button[aria-pressed=true]::after{content:attr(data-n);position:absolute;top:6px;left:6px;min-width:20px;padding:0 6px;height:20px;border-radius:10px;background:var(--brass);color:var(--ink);font:800 12px/20px var(--f-body)}
+.pick button:disabled{opacity:.42;cursor:default}
+.perils{display:grid;gap:6px;margin-top:8px}
+.peril{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:8px 12px;border-radius:11px;background:var(--v-tint-bad)}
+.peril.ok{background:var(--v-tint-good)}
+.peril span{color:var(--muted);text-align:right}.peril.ok span{color:var(--leaf);font-weight:700}
+.sup{display:flex;gap:8px;overflow-x:auto;margin:8px -6px 0;padding:0 6px 4px}
+.sup button{flex:none;width:92px;border:1px solid var(--line);background:var(--panel-hi);border-radius:14px;padding:6px 4px 8px;cursor:pointer;font-size:13px;line-height:1.2;font-weight:700}
+.sup .icon{margin:0 auto 2px;background:none}
+.sup small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+.sup button[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.sup button:disabled{opacity:.4}
+.odds{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.odds output{font-family:var(--f-display);font-size:42px;line-height:1;color:var(--brass);min-width:2.3em}
+.odds output.good{color:var(--leaf)}.odds output.bad{color:var(--rose)}
+.odds div{font-size:13.5px;color:var(--muted);line-height:1.35}
+.odds div b{color:var(--parch)}
+.pl-act{display:grid;grid-template-columns:auto 1fr;gap:8px}
+/* Report and raven */
+.stampline{display:inline-flex;align-items:center;gap:10px;border:3px solid currentColor;border-radius:13px;padding:5px 18px;font-family:var(--f-display);font-size:34px;line-height:1.05;transform:rotate(-3deg);margin:8px 0 14px;animation:stamp .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:rotate(-3deg) scale(2);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+.stampline.good{color:var(--leaf)}.stampline.meh{color:var(--brass)}.stampline.bad{color:var(--rose)}
+.loot{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.loot .chip{font-size:14px;padding:4px 11px}
+.card .faces{margin:4px 0 10px}
+.card .lead{font-size:17px;font-style:italic}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts .btn{white-space:normal;text-align:left;padding:10px 14px;line-height:1.25}
+.opts .btn small{display:block;font-weight:500;font-size:13.5px;color:var(--muted)}
+#bubbles .place{position:absolute;left:0;top:0;font-family:var(--f-display);font-size:16px;color:var(--parch);text-shadow:0 1px 3px #000,0 0 10px #000;white-space:nowrap}
+#bubbles .bubble{z-index:2}
+#fade{position:fixed;inset:0;background:var(--ink);opacity:0;pointer-events:none;z-index:4;transition:opacity .22s}
+#fade.on{opacity:1}
+body.titling #main,body.titling .viewbtn{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="The guildhall seen from above. Tap the notice board, the map table or the bunks to open them."></canvas>
+<div id="bubbles"></div><div id="fade"></div>
+
+<header id="hud">
+  <div class="hud-in">
+    <div class="hud-day"><span class="day" id="hudName">Hollowmere</span><span class="tod" id="hudTod">Evening</span></div>
+    <div class="hud-right">
+      <div class="gold" aria-label="Gold"><svg class="coin" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.2" fill="var(--brass)"/><circle cx="8" cy="8" r="4.6" fill="none" stroke="var(--brass-deep)" stroke-width="1.4"/></svg><span id="hudGold">60</span></div>
+      <button class="rep" id="hudRep" aria-label="Renown. Show what it does."><span class="rep-stars" id="hudStars" aria-hidden="true"></span><span class="rep-num" id="hudRepNum">0.0</span></button>
+      <button class="icon-btn" id="soundBtn" aria-label="Sound on"></button>
+    </div>
+  </div>
+</header>
+<div id="toasts" aria-live="polite"></div>
+<button class="viewbtn" id="viewBtn"></button>
+
+<section id="main" class="sheet" hidden>
+  <div class="sheet-in">
+    <div id="nav" role="tablist" aria-label="Guild"></div>
+    <div id="body"></div>
+  </div>
+</section>
+
+<section id="plan" class="sheet" hidden aria-label="Plan the expedition">
+  <div class="sheet-in"><div id="planBody"></div><div id="planFoot"></div></div>
+</section>
+
+<div id="title" class="title" role="dialog" aria-labelledby="titleName">
+  <div class="title-top">
+    <div class="sign-wrap"><div class="sign">
+      <h1 class="sign-name" id="titleName">Hollowmere<span class="sr"> Guild</span></h1>
+      <div class="sign-sub" aria-hidden="true">Guild</div>
+    </div></div>
+    <p class="title-tag">Send them out before breakfast. Read the ravens at lunch. Be there when they come home.</p>
+  </div>
+  <div class="title-menu">
+    <p class="err" id="glErr" hidden>Your browser could not start 3D graphics (WebGL), so the hall cannot open here.</p>
+    <div class="title-actions" id="introActions"></div>
+    <div class="title-foot"><button class="link-btn" id="howBtn">How to play</button><span aria-hidden="true">·</span><button class="link-btn" id="titleSound">Sound on</button></div>
+  </div>
+</div>
+<div id="modal" class="overlay" hidden><div class="card" role="dialog" aria-modal="true" id="card"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const rnd = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const gauss = () => (Math.random()+Math.random()+Math.random()-1.5)*2;
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+function wpick(o){ let t=0; for(const k in o) t+=o[k]; if(t<=0) return null; let r=Math.random()*t; for(const k in o){ r-=o[k]; if(r<=0) return k; } return Object.keys(o)[0]; }
+function setText(el, s){ if(el.textContent !== s) el.textContent = s; }
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN = 60e3, HOUR = 3600e3;
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+/* ---------------- data ----------------
+   Items, peoples, names and places come from Hollowmere Curios. */
+const ITEMS = {
+  potion:{name:'Healing Draught', base:14},
+  elixir:{name:'Mana Elixir', base:22},
+  shield:{name:'Oak Buckler', base:36},
+  sword:{name:'Iron Longsword', base:48},
+  bow:{name:'Yew Bow', base:54},
+  scroll:{name:'Scroll of Fire', base:60},
+  helm:{name:'Dwarven Helm', base:70},
+  gem:{name:'Moonstone', base:95},
+};
+const TYPES = Object.keys(ITEMS);
+
+const ITEM_FOR = {potion:'fever', elixir:'hex', shield:'bandit', sword:'brute', bow:'beast', scroll:'dead', helm:'trap', gem:'dark'};
+
+/* Every peril is answered by two peoples and by one item from the shop. */
+const PERILS = {
+  beast:{name:'Wild beasts', ok:['{h} reads the tracks and leads us wide of the pack.','{h} stares the old wolf down. It leaves first.'], no:['The pack found our camp. Nobody slept, and not everybody ran fast enough.']},
+  bandit:{name:'Bandits', ok:['{h} has a word with the highwaymen. A short one.','An ambush at the ford. {h} had seen it from the ridge.'], no:['Bandits at the ford took half our food and most of our pride.']},
+  brute:{name:'Ogres', ok:['{h} goes for the knees. The ogre goes for the ground.','Two ogres on the bridge. {h} makes it one, then none.'], no:['An ogre threw our mule at us. We miss the mule.']},
+  dead:{name:'Restless dead', ok:['{h} says the old words and the bones lie down again.','The dead rise at midnight. {h} is awake and waiting.'], no:['The dead do not tire. We do.']},
+  hex:{name:'Hexes', ok:['{h} unpicks the hex like a bad seam.','A cursed threshold. {h} finds the thread and pulls.'], no:['Someone stepped over a chalk line. We have all been speaking backwards since noon.']},
+  trap:{name:'Old traps', ok:['{h} hums, pokes the floor twice, and the darts miss everyone.','{h} finds the wire before the wire finds us.'], no:['The floor was a lid. We found out together.']},
+  dark:{name:'The deep dark', ok:['No light holds down here. {h} walks on as if it were noon.','{h} counts the turnings, and counts them back.'], no:['The lamps went out one by one. We walked in circles for hours.']},
+  fever:{name:'Marsh fever', ok:['{h} brews something foul. By morning everyone can stand.','{h} knows which water not to drink.'], no:['Fever in the camp. We carried two, then three.']},
+};
+const ARCH = {
+  knight:{label:'Knight', plural:'Knights', names:['Ser Aldric','Dame Brisa','Ser Oswin','Dame Ilka','Ser Tobin'], good:['bandit','brute'], body:0x8a96a0, trim:0x7a2632, skin:0xe8b996, hat:'helm'},
+  mage:{label:'Mage', plural:'Mages', names:['Velloran','Ysolde','Old Marrow','Quill','Sabeth'], good:['hex','dead'], body:0x4b3a78, trim:0xd8b25a, skin:0xf0cfa8, hat:'cone'},
+  ranger:{label:'Ranger', plural:'Rangers', names:['Fenn','Kesh','Lark','Rowan','Wil Ashby'], good:['beast','trap'], body:0x456a3e, trim:0x7a5432, skin:0xc99a72, hat:'hood'},
+  farmer:{label:'Farmer', plural:'Farmers', names:['Goodwife Nell','Tam','Petra','Hob','Old Bess'], good:['fever','beast'], body:0x9a7b4f, trim:0x5b4a33, skin:0xe2a982, hat:'straw'},
+  noble:{label:'Noble', plural:'Nobles', names:['Lady Corvane','Lord Pim','Lady Wisteria'], good:['bandit','dead'], body:0x7a2236, trim:0xe0b25a, skin:0xf3d6bd, hat:'crown', cost:1.5},
+  dwarf:{label:'Dwarf', plural:'Dwarves', names:['Brann','Hilda Stonebrow','Durgo','Magda Flint'], good:['dark','brute'], body:0x6b4a2e, trim:0x8d99a3, skin:0xd99b7a, hat:'dwarf', scale:0.82},
+  goblin:{label:'Goblin', plural:'Goblins', names:['Snikt','Grizzle','Mother Nib','Pock'], good:['trap','dark'], body:0x5a4a3a, trim:0x9b3b2f, skin:0x7fae4a, hat:'goblin', scale:0.72, cost:0.8},
+};
+/* The customer moods of Curios, now as temperaments. The leader's temperament answers a raven you leave unread. */
+const MOODS = {
+  eager:{label:'Eager', perk:'Trips take 10% less time'},
+  steady:{label:'Steady', perk:'+4% odds'},
+  tight:{label:'Tight-fisted', perk:'+10% gold'},
+  proud:{label:'Proud', perk:'Everyone learns 20% more'},
+};
+const PLACES = {
+  town:{name:'Hollowmere', road:['Mud to the ankles and a dog that will not stop following us.']},
+  greywood:{name:'Greywood', road:['The Greywood is quiet. Too many mushrooms, not enough birds.','We passed three waymarks. Two of them pointed at each other.']},
+  ashpeaks:{name:'Ashpeaks', road:['Snow by noon, ash by dusk. The view would be fine if we could see it.','The mountain grumbles at night. So does the party.']},
+  lowlands:{name:'Lowland farms', road:['A farmer gave us eggs and a long list of complaints.','Flat, wet and full of cows with opinions.']},
+  coast:{name:'Saltreach', road:['Gulls stole the bread. We are at war with the gulls.','The tide has the road. We wait for it to give it back.']},
+  larkspur:{name:'Larkspur', road:['Larkspur has rebuilt the smithy and doubled the prices.','We slept in a hayloft. It was occupied, but we came to terms.']},
+  collegium:{name:'Old Collegium', road:['Every door here asks a riddle. Even the privy.','The library is still lit. No one has worked here for ninety years.']},
+  barrow:{name:'Barrowdeep', road:['The wind comes up out of the ground here.','Someone has left fresh candles on the stairs.']},
+};
+const JOBS = [
+  ['greywood','Wolves on the charcoal road','The burners will not light their pits until something is done.','beast'],
+  ['greywood','The lost beekeeper','He followed a swarm in and the swarm came back alone.','trap','beast'],
+  ['greywood','A witch owes rent','The landlord would like it collected, politely, by someone else.','hex'],
+  ['greywood','Bowyers held to ransom','The southern bowyers undercut the wrong people.','bandit','trap'],
+  ['ashpeaks','Dragon, possibly','Something large was seen over the Ashpeaks. Confirm it. Do not wake it.','brute','beast'],
+  ['ashpeaks','The moonstone vein','A shaft broke into something older. The dwarves want it looked at.','dark','brute'],
+  ['ashpeaks','Toll at Hollin Bridge','A family of ogres has gone into the toll business.','brute'],
+  ['ashpeaks','Lamps for the high pass','Refill nine lamps. Come back before the tenth lights itself.','dark'],
+  ['lowlands','Fever at Hob\u2019s Mill','Take medicine in, bring news out.','fever'],
+  ['lowlands','What digs at night','Every morning another field has a hole in it. The holes are very tidy.','trap','dead'],
+  ['lowlands','Escort the prize bull','He is called Duchess. Do not mention it.','beast','bandit'],
+  ['coast','Wreck of the Patient Anne','She came ashore with her lamps lit and nobody aboard.','dead','bandit'],
+  ['coast','Smugglers\u2019 stair','Cheap swords are flooding the market from somewhere under the cliff.','bandit','dark'],
+  ['coast','The drowned bell','It rings at low tide. Find out who for.','dead','fever'],
+  ['larkspur','Smithy ghost','The new smithy hammers all night. The smith is asleep.','dead'],
+  ['larkspur','A noble wedding','Guard the gifts, the groom, and the cake, in that order.','bandit','hex'],
+  ['larkspur','Levy riders','The Duke\u2019s recruiters need an escort home. The village need them gone.','bandit','brute'],
+  ['collegium','Overdue books','Eleven volumes, ninety years late. Two of them bite.','hex','trap'],
+  ['collegium','Exam week','Someone has let the practical paper out of its cage.','hex','beast'],
+  ['collegium','The sealed kitchen','Something in there is still cooking.','fever','hex'],
+];
+/* The long story: five descents into the Barrowdeep, each longer than the last. */
+const DEEP = [
+  {title:'The First Stair', text:'Shepherds hear singing under the barrows. Someone has been down there lately, with good boots.', str:7, dur:60*MIN, rep:0.4, perils:['dark','dead'], find:'On the landing, in chalk, in a neat shopkeeper\u2019s hand: \u201cMind the ninth step. W.\u201d'},
+  {title:'The Hall of Doors', text:'Forty doors, and the chalk marks stop at the third.', str:12, dur:3*HOUR, rep:1, perils:['trap','hex','dark'], find:'A price tag tied to a door handle: \u201cNot for sale. Not at any price. W.\u201d'},
+  {title:'The Sunken Market', text:'There are stalls down there. The stock is dusted.', str:18, dur:6*HOUR, rep:1.8, perils:['dead','bandit','fever'], find:'A ledger, open at last week. Aunt Wren has been buying, and somebody down here has been selling.'},
+  {title:'The King\u2019s Counter', text:'The barrow king is said to bargain. Nobody has said he loses.', str:25, dur:9*HOUR, rep:2.8, perils:['brute','hex','dead'], find:'Two cups on the counter, one still warm. The king\u2019s crown is in the pawn drawer, ticketed.'},
+  {title:'The Last Door', text:'Aunt Wren went through it. The debt she left you was never to the Merchants\u2019 Guild.', str:33, dur:14*HOUR, rep:4, perils:['dark','brute','trap','dead'], find:'She is sitting on a crate of candles with her boots off. \u201cYou took your time,\u201d says Aunt Wren. \u201cWho is minding my shop?\u201d'},
+];
+/* Ravens. Each option: label, hint, moods that favour it, effects, and what the party writes afterwards. */
+const RAVENS = [
+  {text:'There is a shortcut through a ravine. The locals say never at dusk. It is dusk.', a:{l:'Take the ravine', s:'Home sooner, worse odds', m:['eager','proud'], time:.75, odds:-.08, t:'We took the ravine. It took a hat.'}, b:{l:'Keep to the road', s:'Slower, better odds', m:['steady','tight'], time:1.1, odds:.06, t:'We kept to the road, and the road kept to us.'}},
+  {text:'A pedlar on the road has been robbed and hurt. She asks us to see her home.', a:{l:'See her home', s:'Takes longer, more renown', m:['steady','proud'], time:1.15, rep:.08, t:'We saw her home. She told everyone she met.'}, b:{l:'Leave her food and go on', s:'Better odds', m:['eager','tight'], odds:.05, t:'We left her bread and a blanket and went on.'}},
+  {text:'We found a sealed chest. It is ticking.', a:{l:'Open it', s:'Extra loot, someone may be hurt', m:['eager','tight'], item:1, hurt:.4, t:'We opened it. It was worth it, mostly.'}, b:{l:'Bury it and walk away', s:'Better odds', m:['steady','proud'], odds:.06, t:'We buried it. It ticked for an hour, then stopped.'}},
+  {text:'A rival company is after the same job. Their captain offers to split it.', a:{l:'Split it', s:'70% of the pay, much better odds', m:['steady','tight'], gold:.7, odds:.16, t:'We split it. Their cook is excellent.'}, b:{l:'Race them', s:'A quarter more pay, worse odds', m:['eager','proud'], gold:1.25, odds:-.08, t:'We raced them. Nobody is speaking to anybody.'}},
+  {text:'The client wants it done quietly. The client\u2019s brother will pay more if it is done loudly.', a:{l:'Quietly', s:'More renown', m:['steady','proud'], rep:.06, t:'Quietly, then. You could hear a mouse think.'}, b:{l:'Loudly', s:'A third more pay', m:['eager','tight'], gold:1.33, rep:-.03, t:'Loudly. They heard it in Larkspur.'}},
+  {text:'We are tired and there is an inn. There is also a full moon and some hours of good light.', a:{l:'Sleep at the inn', s:'Takes longer, better odds', m:['steady','proud'], time:1.15, odds:.1, t:'We slept at the inn. Clean sheets. Morale is a disgrace.'}, b:{l:'March by moonlight', s:'Home sooner, worse odds', m:['eager','tight'], time:.85, odds:-.05, t:'We marched by moonlight and sang to stay awake.'}},
+  {text:'A goblin market is camped here for one night. They will take coin or a favour.', a:{l:'Trade them a favour', s:'Bring back an item, takes longer', m:['tight','eager'], item:1, time:1.12, t:'We moved a very large pot for them. They paid in goods.'}, b:{l:'Pass by', s:'Better odds', m:['steady','proud'], odds:.05, t:'We passed by. Someone waved. We waved back.'}},
+  {text:'The one we were sent to stop says he is innocent. He is rather convincing.', a:{l:'Hear him out', s:'80% of the pay, more renown', m:['steady','proud'], gold:.8, rep:.1, odds:.05, t:'We heard him out. He was telling the truth, more or less.'}, b:{l:'A contract is a contract', s:'A sixth more pay', m:['tight','eager'], gold:1.16, t:'A contract is a contract. It was a long walk back.'}},
+];
+const UPGRADES = [
+  {id:'board', name:'Bigger notice board', cost:90, dur:10*MIN, desc:'One more contract on the wall at any time.'},
+  {id:'hearth', name:'Stone hearth', cost:120, dur:20*MIN, desc:'Tired heroes rest twice as fast.'},
+  {id:'beds', name:'Third bunk', cost:160, dur:45*MIN, desc:'Room for six heroes.'},
+  {id:'map', name:'Survey maps', cost:240, dur:90*MIN, desc:'Run three expeditions at once.'},
+  {id:'infirm', name:'Infirmary cot', cost:300, dur:2*HOUR, desc:'Wounds heal twice as fast.'},
+  {id:'table', name:'Longer table', cost:520, dur:4*HOUR, desc:'Parties of four.'},
+  {id:'loft', name:'Raven loft', cost:640, dur:4*HOUR, desc:'Ravens wait for your answer until the party is nearly home.'},
+  {id:'attic', name:'Attic rooms', cost:950, dur:8*HOUR, needs:'beds', desc:'Room for eight heroes.'},
+];
+const TIERS = {
+  short:{name:'Short', min:[2,5], str:[2,4], life:3*HOUR},
+  mid:{name:'An hour or so', min:[15,50], str:[4,6], life:8*HOUR},
+  long:{name:'Half a day', min:[110,240], str:[5,8], life:14*HOUR},
+  night:{name:'Overnight', min:[420,520], str:[5,8], life:26*HOUR},
+};
+const SLOT_TIERS = [['short'],['short','mid'],['mid','long'],['night'],['mid','long']];
+
+/* ---------------- state ----------------
+   Everything is stored as timestamps, never as countdowns, so the world moves on while the page is closed. */
+const KEY = 'hollowmere-guild-v1';
+let S = null, dirty = true;
+const now = () => Date.now() + ((S && S.skew) || 0);
+let uid = 0; const newId = () => Date.now().toString(36) + (uid++).toString(36);
+const need = L => Math.round(12 * Math.pow(L, 1.4));
+const strength = h => h.lvl + 1;
+const cap = () => S.up.attic ? 8 : S.up.beds ? 6 : 4;
+const maxTrips = () => S.up.map ? 3 : 2;
+const maxParty = () => S.up.table ? 4 : 3;
+const hero = id => S.heroes.find(h => h.id === id);
+
+function makeHero(cls, lvl, name, mood){
+  const used = S ? [...S.heroes, ...S.recruits].map(h => h.name) : [];
+  const free = ARCH[cls].names.filter(n => !used.includes(n) && !(S && S.wall.includes(n)));
+  return {id:newId(), cls, name: name || (free.length ? pick(free) : pick(ARCH[cls].names) + ' the Younger'), mood: mood || pick(Object.keys(MOODS)), lvl, xp:0, trips:0, tint:+rnd(-1,1).toFixed(2), rest:0, wound:0};
+}
+function status(h, t){
+  t = t || now();
+  if(h.lost) return 'lost';
+  if(S.trips.some(m => !m.res && m.party.includes(h.id))) return 'away';
+  if(h.wound > t) return 'hurt';
+  if(h.rest > t) return 'tired';
+  return 'ready';
+}
+function payFor(str, dur){ return Math.round((9 + 1.7*str) * Math.pow(dur/MIN, 0.36)); }
+function makeQuest(slot, t){
+  const tier = pick(SLOT_TIERS[slot] || ['mid']), T = TIERS[tier];
+  const seen = S.board.map(b => b.q && b.q.title);
+  const [place, title, text, ...per] = pick(JOBS.filter(j => !seen.includes(j[1])));
+  const want = tier === 'short' ? 1 : tier === 'mid' ? 2 : pick([2,3]);
+  const perils = per.slice(0, want);
+  for(const p of shuffle(Object.keys(PERILS))) if(perils.length < want && !perils.includes(p)) perils.push(p);
+  const str = Math.round(rnd(...T.str) + S.rep * (tier === 'short' ? 1.5 : 3.4));
+  const dur = Math.round(rnd(...T.min)) * MIN;
+  return {id:newId(), place, title, text, tier, perils, str, dur, pay:payFor(str, dur), exp:t + T.life * rnd(.7,1)};
+}
+function newState(){
+  S = {v:1, skew:0, gold:60, rep:0, heroes:[], recruits:[], recruitAt:0, board:[], trips:[], up:{}, build:null, items:{potion:1}, deep:0, rescues:[], wall:[], done:0, born:Date.now(), saved:0, lastSeen:Date.now(), tut:0, won:false};
+  S.heroes.push(makeHero('knight',1,'Dame Brisa','proud'), makeHero('ranger',1,'Fenn','eager'), makeHero('farmer',1,'Tam','steady'));
+  const t = now();
+  for(let i=0;i<4;i++) S.board.push({q:null, at:t});
+  S.board[0] = {q:{id:newId(), place:'town', title:'Rats in the Curios cellar', text:'The shop next door has rats. One of them is wearing a crown.', tier:'short', perils:['beast'], str:2, dur:MIN, pay:20, exp:t+72*HOUR, first:true}, at:0};
+  step(t);
+  return S;
+}
+const repUp = d => { if(d > 0) d *= 1 - S.rep/5.6; // the better known you are, the harder it is to be better known
+  S.rep = Math.round(clamp(S.rep + d, 0, 5) * 100) / 100; };
+
+function computeOdds(q, party, packed){
+  const power = party.reduce((a,h) => a + strength(h), 0);
+  let o = 0.6 + 0.07 * (power - q.str); const cover = {};
+  for(const p of q.perils){
+    const h = party.find(h => ARCH[h.cls].good.includes(p)), it = packed.find(i => ITEM_FOR[i] === p);
+    cover[p] = h ? {who:h.name, hero:true} : it ? {who:ITEMS[it].name} : null;
+    o += cover[p] ? 0.05 : -0.14;
+  }
+  if(party.some(h => h.mood === 'steady')) o += 0.04;
+  return {odds: party.length ? clamp(o, 0.04, 0.97) : 0, power, cover};
+}
+const tripDur = (q, party) => Math.round(q.dur * (party.some(h => h.mood === 'eager') ? 0.9 : 1));
+const tripPay = (q, party) => Math.round(q.pay * (1 + (party.some(h => h.mood === 'tight') ? .1 : 0) + (party.some(h => h.cls === 'noble') ? .15 : 0)));
+
+/* All dice are thrown when the party leaves. What you do later (a raven's answer) shifts the target, not the dice. */
+function depart(q, ids, packed){
+  const t = now(), party = ids.map(hero), dur = tripDur(q, party), {odds, cover} = computeOdds(q, party, packed);
+  for(const i of packed) S.items[i]--;
+  const log = [], at = f => t + dur*f, lead = party[0], wounds = [];
+  log.push({t, x: party.length > 1 ? `${lead.name} leads us out by the west gate.` : `${lead.name} sets out alone.`});
+  log.push({t:at(.16), x:pick(PLACES[q.place].road)});
+  const fs = [.32,.62,.72,.88];
+  q.perils.forEach((p,i) => {
+    const c = cover[p], good = !!c;
+    log.push({t:at(fs[i]), x: !good ? pick(PERILS[p].no) : c.hero ? pick(PERILS[p].ok).replace('{h}', c.who) : `${PERILS[p].name}. The ${c.who} you packed earned its price.`, k: good ? 'good' : 'bad'});
+    if(!good && Math.random() < .4) wounds.push(pick(ids));
+  });
+  const m = {id:newId(), q, party:ids, lead:lead.id, packed, start:t, end:t+dur, odds, pay:tripPay(q, party), log, wounds, roll:q.first ? .3 : Math.random(), roll2:Math.random(), rep:0, items:0, raven:null, res:null};
+  if(!q.first && (dur > 6*MIN || Math.random() < .6)){
+    const r = Math.floor(Math.random()*RAVENS.length);
+    m.raven = {i:r, at:at(.44), until:at(S.up.loft ? .9 : .78), pick:null};
+  }
+  S.trips.push(m);
+  const slot = S.board.find(b => b.q && b.q.id === q.id);
+  if(slot){ slot.q = null; slot.at = t + rnd(1.5,5)*MIN; }
+  S.rescues = S.rescues.filter(r => r.id !== q.id);
+  if(S.tut < 1) S.tut = 1;
+  dirty = true; save(); return m;
+}
+function favours(m){ const r = RAVENS[m.raven.i], h = hero(m.lead); return r.a.m.includes(h ? h.mood : 'steady') ? 'a' : 'b'; }
+function answer(m, k, t, own){
+  const o = RAVENS[m.raven.i][k]; m.raven.pick = k; m.raven.own = !!own;
+  if(o.odds) m.odds = clamp(m.odds + o.odds, .04, .97);
+  if(o.gold) m.pay = Math.round(m.pay * o.gold);
+  if(o.rep) m.rep += o.rep;
+  if(o.item) m.items += o.item;
+  if(o.hurt && Math.random() < o.hurt) m.wounds.push(pick(m.party));
+  if(o.time){ // stretch or shrink what is left of the trip, and the diary entries still to come
+    const end = Math.max(t + 5000, m.end + (m.end - m.start) * (o.time - 1)), f = (end - t) / Math.max(1, m.end - t);
+    for(const e of m.log) if(e.t > t) e.t = t + (e.t - t) * f;
+    m.end = end;
+  }
+  const lead = hero(m.lead);
+  m.log.push({t, x:(own ? 'No word from the hall, so ' + (lead ? lead.name : 'the leader') + ' decided. ' : '') + o.t});
+  m.log.sort((a,b) => a.t - b.t); dirty = true;
+}
+function resolve(m){
+  const q = m.q, ids = m.party, dur = m.end - m.start, win = m.roll < m.odds, res = {kind:'', gold:0, items:[], xp:0, rep:m.rep, hurt:[], lost:null, line:''};
+  const grand = win && m.roll < m.odds * .22;
+  const awful = !win && q.tier !== 'short' && m.roll2 < .34;
+  res.kind = grand ? 'triumph' : win ? 'success' : awful ? 'disaster' : 'setback';
+  const wounds = new Set(m.wounds);
+  if(res.kind === 'setback' && m.roll2 > .55) wounds.add(pick(ids));
+  if(awful) ids.forEach(i => wounds.add(i));
+  res.gold = Math.round(m.pay * (grand ? 1.4 : win ? 1 : awful ? 0 : .3));
+  let n = m.items + (win && Math.random() < (dur > HOUR ? .8 : .22) ? 1 : 0) + (grand ? 1 : 0) + (q.deep != null && win ? 2 : 0);
+  if(awful) n = 0;
+  while(n-- > 0) res.items.push(pick(TYPES));
+  res.xp = Math.round((4 + Math.sqrt(dur/MIN) * .75) * (win ? 1 : .6) * (ids.some(i => hero(i).mood === 'proud') ? 1.2 : 1));
+  res.rep += win ? .035 + Math.min(.1, Math.sqrt(dur/MIN) * .004) + (grand ? .03 : 0) + (q.deep != null ? .2 : 0) : awful ? -.06 : -.01;
+  if(awful && ids.length > 1 && S.heroes.filter(h => !h.lost).length > 2){
+    res.lost = pick(ids.filter(i => i !== m.lead)); wounds.delete(res.lost);
+    const h = hero(res.lost); h.lost = m.end + 30*HOUR;
+    S.rescues.push({id:newId(), place:q.place, title:'Find ' + h.name, text:`Last seen near ${PLACES[q.place].name}. The trail is still warm.`, tier:'rescue', perils:q.perils.slice(0,2), str:Math.max(2, q.str - 2), dur:Math.max(10*MIN, Math.round(q.dur*.6)), pay:0, exp:h.lost, rescue:h.id});
+  }
+  if(q.rescue){
+    const h = hero(q.rescue); res.saved = q.rescue; res.gold = 0; res.items = [];
+    if(h){ if(win){ h.lost = 0; h.wound = m.end + HOUR; h.rest = 0; } else S.rescues.push(Object.assign({}, q, {id:newId(), exp:h.lost})); }
+  }
+  for(const i of ids){ const h = hero(i); h.trips++;
+    h.rest = m.end + clamp(dur*.22, 30e3, 2*HOUR) * (S.up.hearth ? .5 : 1);
+    if(wounds.has(i)){ h.wound = m.end + clamp(dur*.6, 6*MIN, 6*HOUR) * (S.up.infirm ? .5 : 1); res.hurt.push(i); }
+  }
+  res.line = q.rescue ? (win ? `${hero(q.rescue).name} was up a tree, in good spirits, and very hungry.` : 'We found the campfire, cold. We will have to go back.')
+    : q.deep != null && win ? DEEP[q.deep].find
+    : pick(grand ? ['They will sing about this one. We have already started, sadly.','Better than we hoped. We were hoping quite hard.'] : win ? ['Done, and nobody can prove it was luck.','The client paid without arguing, which worries us.','Job done. Please have soup ready.'] : awful ? ['It went wrong slowly, and then all at once.'] : ['We did half of it. It was the easier half.','We came back with our lives and an invoice for the bridge.']);
+  m.log.push({t:m.end, x:res.line, k: win ? 'good' : 'bad'}); m.res = res; dirty = true;
+}
+function claim(m){
+  const r = m.res; S.gold += r.gold; repUp(r.rep); S.done++;
+  for(const i of r.items) S.items[i] = (S.items[i]||0) + 1;
+  const ups = [];
+  for(const id of m.party){ const h = hero(id); if(!h) continue; h.xp += r.xp; while(h.xp >= need(h.lvl)){ h.xp -= need(h.lvl); h.lvl++; ups.push(h.name); } }
+  if(m.q.deep != null && r.kind !== 'setback' && r.kind !== 'disaster') S.deep = Math.max(S.deep, m.q.deep + 1);
+  S.trips = S.trips.filter(x => x !== m); if(S.tut < 2) S.tut = 2;
+  dirty = true; save(); return ups;
+}
+/* Bring the world up to time t. Safe to call after one second or after a week. */
+function step(t){
+  let changed = false;
+  for(const m of S.trips){ if(m.res) continue;
+    if(m.raven && !m.raven.pick){
+      if(t >= m.raven.until){ answer(m, favours(m), m.raven.until, true); changed = true; }
+      else if(t >= m.raven.at && !m.raven.seen){ m.raven.seen = 1; changed = true; emit('raven', m); }
+    }
+    if(t >= m.end){ resolve(m); changed = true; emit('home', m); }
+  }
+  const n = S.up.board ? 5 : 4;
+  while(S.board.length < n) S.board.push({q:null, at:t});
+  S.board.forEach((b,i) => { if(b.q && t >= b.q.exp){ b.q = null; b.at = t; } if(!b.q && t >= b.at){ b.q = makeQuest(i, t); changed = true; } });
+  if(t >= S.recruitAt){
+    const have = S.heroes.map(h => h.cls), keys = Object.keys(ARCH).filter(k => k !== 'noble' || S.rep >= 1.5);
+    const fresh = keys.filter(k => !have.includes(k)); S.recruits = [];
+    const first = pick(fresh.length ? fresh : keys); S.recruits.push(makeHero(first, 1 + Math.floor(Math.random() * (1 + S.rep))));
+    S.recruits.push(makeHero(pick(keys.filter(k => k !== first)), 1 + Math.floor(Math.random() * (1 + S.rep))));
+    S.recruitAt = t + 4*HOUR; changed = true;
+  }
+  if(S.build && t >= S.build.end){ S.up[S.build.id] = 1; const u = UPGRADES.find(u => u.id === S.build.id); S.build = null; changed = true; emit('built', u); }
+  const searching = id => S.trips.some(m => !m.res && m.q.rescue === id);
+  for(const h of S.heroes.slice()) if(h.lost && t >= h.lost && !searching(h.id)){ S.heroes = S.heroes.filter(x => x !== h); S.rescues = S.rescues.filter(r => r.rescue !== h.id); S.wall.push(h.name); changed = true; emit('gone', h); }
+  if(changed){ dirty = true; save(); }
+}
+const hireCost = h => Math.round((35 + 40 * h.lvl) * (ARCH[h.cls].cost || 1));
+let emit = () => {};
+
+/* ---------------- saving ----------------
+   The browser keeps a copy. On claude.ai the same save also goes to the player's private row, so phone and computer share one hall. */
+let cloud = null, cloudT = 0, cloudBusy = false, playing = false;
+function save(){
+  if(!S || !playing) return; S.saved = Date.now(); S.lastSeen = Date.now();
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  if(cloud && playing && !cloudT) cloudT = setTimeout(pushCloud, 2500);
+}
+async function pushCloud(){
+  cloudT = 0; if(!cloud || cloudBusy) return; cloudBusy = true;
+  const stamp = S.saved;
+  try{ await cloud.set({json:JSON.stringify(S), saved:stamp}); }catch(e){}
+  cloudBusy = false; if(S.saved > stamp && !cloudT) cloudT = setTimeout(pushCloud, 4000);
+}
+const valid = s => s && s.v === 1 && Array.isArray(s.heroes) && Array.isArray(s.trips) ? s : null;
+function loadSave(){ try{ return valid(JSON.parse(localStorage.getItem(KEY))); }catch(e){ return null; } }
+async function pullCloud(){
+  const snap = await cloud.get(); if(!snap.exists) return null;
+  try{ const d = snap.data(), s = valid(JSON.parse(d.json)); const mine = playing ? S : loadSave(); return s && (!mine || s.saved > mine.saved) ? s : null; }catch(e){ return null; }
+}
+async function linkCloud(adopt){
+  try{
+    if(!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); if(!db || !user) return;
+    const id = await user.id(); if(!id) return;
+    const ref = db.doc('data/users/' + id + '/guild'); cloud = ref;
+    let s; try{ s = await pullCloud(); }catch(e){ cloud = null; return; }
+    if(s) adopt(s); else if(playing) save();
+    document.addEventListener('visibilitychange', async () => { if(document.hidden) return; try{ const s = await pullCloud(); if(s) adopt(s); }catch(e){} });
+  }catch(e){}
+}
+/* ---------------- audio ---------------- */
+let AC = null, soundOn = true;
+try{ soundOn = localStorage.getItem('hollowmere-sound') !== 'off'; }catch(e){}
+function audio(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } } if(AC && AC.state==='suspended') AC.resume().catch(()=>{}); return AC; }
+function tone(f, dur, type, vol, delay, slide){
+  if(!soundOn) return; const ac = audio(); if(!ac) return;
+  const t0 = ac.currentTime + (delay||0); const o = ac.createOscillator(); const g = ac.createGain();
+  o.type = type||'sine'; o.frequency.setValueAtTime(f, t0); if(slide) o.frequency.exponentialRampToValueAtTime(slide, t0+dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol||0.08, t0+0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+dur+0.03);
+}
+const SFX = {
+  coin(){ tone(1568,0.18,'triangle',0.08); tone(2093,0.4,'triangle',0.06,0.08); },
+  bell(){ tone(1046,0.9,'sine',0.05); tone(1568,0.7,'sine',0.03,0.01); tone(1046,0.6,'sine',0.035,0.2); },
+  bad(){ tone(196,0.34,'sawtooth',0.03,0,110); },
+  click(){ tone(760,0.04,'square',0.015); },
+  pop(){ tone(420,0.13,'sine',0.07,0,860); },
+  hmm(){ tone(330,0.16,'triangle',0.035,0,270); },
+};
+function sfx(n){ try{ SFX[n] && SFX[n](); }catch(e){} }
+const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function paintSound(){ const b=$('#soundBtn'); b.innerHTML = soundOn?ICON_ON:ICON_OFF; b.setAttribute('aria-label', soundOn?'Sound on':'Sound off'); }
+
+/* ---------------- three.js helpers, items and people from Hollowmere Curios ---------------- */
+let renderer, scene, camera, fitCam;
+const matCache = new Map();
+function mat(color, o){ o=o||{}; const key = color+'|'+JSON.stringify(o); let m = matCache.get(key); if(!m){ m = new THREE.MeshStandardMaterial(Object.assign({color, roughness:0.82, metalness:0, flatShading:true}, o)); matCache.set(key,m); } return m; }
+function mesh(geo, m, x, y, z){ const o = new THREE.Mesh(geo, m); o.position.set(x||0, y||0, z||0); return o; }
+
+function buildItem(type){
+  const g = new THREE.Group();
+  const glass = mat(0xd5e4e2,{roughness:0.15});
+  const cork = mat(0x8a5a33);
+  const metal = mat(0xb9c2c8,{metalness:0.75,roughness:0.32});
+  const brass = mat(0xd6a548,{metalness:0.7,roughness:0.35});
+  const wood = mat(0x8b5a2b);
+  const dark = mat(0x4a2f1c);
+  if(type==='potion'){
+    g.add(mesh(new THREE.SphereGeometry(0.13,10,8), mat(0xcf2f3a,{roughness:0.25,emissive:0x4a0710}),0,0.13,0));
+    g.add(mesh(new THREE.CylinderGeometry(0.04,0.05,0.09,8), glass,0,0.28,0));
+    g.add(mesh(new THREE.CylinderGeometry(0.048,0.042,0.05,8), cork,0,0.345,0));
+  } else if(type==='elixir'){
+    g.add(mesh(new THREE.CylinderGeometry(0.06,0.105,0.26,8), mat(0x3a6ee8,{roughness:0.25,emissive:0x0b1c5c}),0,0.13,0));
+    g.add(mesh(new THREE.CylinderGeometry(0.03,0.04,0.07,8), glass,0,0.295,0));
+    g.add(mesh(new THREE.SphereGeometry(0.045,8,6), cork,0,0.35,0));
+  } else if(type==='sword'){
+    const s = new THREE.Group();
+    s.add(mesh(new THREE.SphereGeometry(0.03,8,6), brass,0,0.02,0));
+    s.add(mesh(new THREE.CylinderGeometry(0.02,0.022,0.1,6), mat(0x5a3420),0,0.085,0));
+    s.add(mesh(new THREE.BoxGeometry(0.19,0.032,0.045), brass,0,0.15,0));
+    s.add(mesh(new THREE.BoxGeometry(0.05,0.34,0.016), metal,0,0.335,0));
+    const tip = mesh(new THREE.ConeGeometry(0.036,0.07,4), metal,0,0.54,0); tip.scale.z=0.35; s.add(tip);
+    s.rotation.z = 0.16; g.add(s);
+  } else if(type==='shield'){
+    const s = new THREE.Group(); s.position.y=0.19; s.rotation.x=-0.18;
+    const disc = mesh(new THREE.CylinderGeometry(0.18,0.18,0.035,14), wood); disc.rotation.x=Math.PI/2; s.add(disc);
+    s.add(mesh(new THREE.TorusGeometry(0.18,0.016,5,18), metal));
+    s.add(mesh(new THREE.SphereGeometry(0.05,8,6), brass,0,0,0.025));
+    s.add(mesh(new THREE.BoxGeometry(0.008,0.32,0.004), dark,-0.07,0,0.019));
+    s.add(mesh(new THREE.BoxGeometry(0.008,0.32,0.004), dark,0.07,0,0.019));
+    g.add(s);
+  } else if(type==='scroll'){
+    const s = new THREE.Group(); s.position.y=0.06;
+    const roll = mesh(new THREE.CylinderGeometry(0.055,0.055,0.28,10), mat(0xe9dbb3)); roll.rotation.z=Math.PI/2; s.add(roll);
+    for(const x of [-0.155,0.155]){ const cap = mesh(new THREE.CylinderGeometry(0.03,0.03,0.04,8), dark,x,0,0); cap.rotation.z=Math.PI/2; s.add(cap); }
+    const rib = mesh(new THREE.TorusGeometry(0.058,0.012,5,12), mat(0xb3262e)); rib.rotation.y=Math.PI/2; s.add(rib);
+    s.add(mesh(new THREE.SphereGeometry(0.028,6,5), mat(0xb3262e),0,0,0.06));
+    g.add(s);
+  } else if(type==='bow'){
+    const s = new THREE.Group(); s.position.y=0.23;
+    const arc = mesh(new THREE.TorusGeometry(0.2,0.016,5,16,Math.PI), mat(0xa0652d)); arc.rotation.z=-Math.PI/2; arc.position.x=-0.07; s.add(arc);
+    s.add(mesh(new THREE.CylinderGeometry(0.004,0.004,0.4,4), mat(0xeee6cf),-0.07,0,0));
+    s.add(mesh(new THREE.CylinderGeometry(0.024,0.024,0.08,6), mat(0x5a3420),0.13,0,0));
+    s.rotation.y = 0.3; g.add(s);
+  } else if(type==='helm'){
+    g.add(mesh(new THREE.SphereGeometry(0.14,10,6,0,Math.PI*2,0,Math.PI/2), metal,0,0.05,0));
+    g.add(mesh(new THREE.CylinderGeometry(0.145,0.145,0.05,12), brass,0,0.05,0));
+    for(const sx of [-1,1]){ const h = mesh(new THREE.ConeGeometry(0.03,0.17,6), mat(0xe8dcc0),sx*0.15,0.14,0); h.rotation.z=-sx*0.85; g.add(h); }
+    g.add(mesh(new THREE.BoxGeometry(0.025,0.07,0.02), metal,0,0.05,0.145));
+  } else if(type==='gem'){
+    g.add(mesh(new THREE.CylinderGeometry(0.07,0.09,0.06,8), dark,0,0.03,0));
+    const gem = mesh(new THREE.OctahedronGeometry(0.1,0), mat(0xa9b8ff,{roughness:0.12,metalness:0.2,emissive:0x2c3aa0})); gem.position.y=0.21; gem.scale.y=1.35; g.add(gem); g.userData.spin = gem;
+  }
+  g.traverse(o => { if(o.isMesh) o.castShadow = true; });
+  return g;
+}
+function canvasTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; }
+function texPlanks(){
+  const t = canvasTex(512,512,(x,W,H)=>{
+    const rows=8, h=H/rows;
+    for(let r=0;r<rows;r++){
+      let xo = -Math.random()*120;
+      while(xo<W){
+        const w = 150+Math.random()*150, l = Math.random()*14-7;
+        x.fillStyle = `hsl(${26+Math.random()*6},${36+Math.random()*8}%,${33+l}%)`; x.fillRect(xo,r*h,w,h);
+        x.strokeStyle='rgba(40,20,8,0.16)'; x.lineWidth=1.2;
+        for(let g=0;g<5;g++){ const yy=r*h+5+Math.random()*(h-10); x.beginPath(); x.moveTo(xo,yy); x.bezierCurveTo(xo+w*0.3,yy+rnd(-4,4),xo+w*0.7,yy+rnd(-4,4),xo+w,yy); x.stroke(); }
+        x.fillStyle='rgba(18,9,3,0.55)'; x.fillRect(xo,r*h,2,h);
+        x.fillStyle='rgba(25,15,8,0.6)'; x.fillRect(xo+6,r*h+8,3,3); x.fillRect(xo+6,r*h+h-11,3,3);
+        xo += w;
+      }
+      x.fillStyle='rgba(14,7,2,0.6)'; x.fillRect(0,r*h,W,2);
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.4,1.7); return t;
+}
+function texPlaster(){
+  return canvasTex(256,256,(x,W,H)=>{
+    x.fillStyle='#cfc6ad'; x.fillRect(0,0,W,H);
+    for(let i=0;i<2600;i++){ x.fillStyle = Math.random()<0.5 ? 'rgba(255,250,235,0.07)' : 'rgba(80,60,40,0.06)'; x.fillRect(Math.random()*W,Math.random()*H,2+Math.random()*3,2+Math.random()*3); }
+    for(let p=0;p<3;p++){ const bx=Math.random()*W, by=Math.random()*H;
+      for(let j=0;j<5;j++) for(let k=0;k<3;k++){ if(Math.random()<0.3) continue; x.fillStyle=`hsl(14,${30+Math.random()*10}%,${38+Math.random()*8}%)`; x.fillRect(bx+k*16+(j%2)*8, by+j*8, 14, 6); } }
+  });
+}
+function texCobble(){
+  const t = canvasTex(256,256,(x,W,H)=>{
+    x.fillStyle='#3d4440'; x.fillRect(0,0,W,H);
+    for(let i=0;i<130;i++){ const cx=Math.random()*W, cy=Math.random()*H, r=8+Math.random()*10; x.fillStyle=`hsl(150,${4+Math.random()*6}%,${30+Math.random()*12}%)`; x.beginPath(); x.ellipse(cx,cy,r,r*0.8,Math.random()*3,0,Math.PI*2); x.fill(); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.5,3.6); return t;
+}
+function texRug(){
+  return canvasTex(256,180,(x,W,H)=>{
+    x.fillStyle='#7c2a2c'; x.fillRect(0,0,W,H);
+    x.strokeStyle='#d6a85a'; x.lineWidth=6; x.strokeRect(12,12,W-24,H-24);
+    x.strokeStyle='#2e4a44'; x.lineWidth=10; x.strokeRect(26,26,W-52,H-52);
+    x.fillStyle='#d6a85a';
+    for(let i=0;i<5;i++){ const cx=W/2+(i-2)*34, cy=H/2; x.beginPath(); x.moveTo(cx,cy-18); x.lineTo(cx+12,cy); x.lineTo(cx,cy+18); x.lineTo(cx-12,cy); x.closePath(); x.fill(); }
+    x.fillStyle='rgba(0,0,0,0.12)'; for(let i=0;i<500;i++) x.fillRect(Math.random()*W,Math.random()*H,2,2);
+  });
+}
+function makeLantern(){
+  const g = new THREE.Group(); const iron = mat(0x2a2a2a,{metalness:0.5,roughness:0.6});
+  g.add(mesh(new THREE.ConeGeometry(0.11,0.09,4), iron,0,0.22,0));
+  const glowM = new THREE.MeshStandardMaterial({color:0xffd08a, emissive:0xffa63d, emissiveIntensity:1.1, roughness:0.5});
+  const glow = mesh(new THREE.BoxGeometry(0.13,0.17,0.13), glowM,0,0.085,0); g.add(glow);
+  g.add(mesh(new THREE.BoxGeometry(0.17,0.025,0.17), iron,0,-0.01,0));
+  for(const [x,z] of [[-0.075,-0.075],[0.075,-0.075],[-0.075,0.075],[0.075,0.075]]) g.add(mesh(new THREE.BoxGeometry(0.018,0.18,0.018), iron,x,0.085,z));
+  g.add(mesh(new THREE.TorusGeometry(0.04,0.008,4,8), iron,0,0.29,0));
+  return {g, glow:glowM};
+}
+function makeCharacter(a){
+  const g = new THREE.Group(), w = new THREE.Group(); g.add(w);
+  const bodyM = mat(a.body), trimM = mat(a.trim), skinM = mat(a.skin);
+  w.add(mesh(new THREE.CylinderGeometry(0.19,0.29,0.7,8), bodyM,0,0.35,0));
+  w.add(mesh(new THREE.CylinderGeometry(0.235,0.242,0.07,8), trimM,0,0.47,0));
+  w.add(mesh(new THREE.SphereGeometry(0.17,10,8), skinM,0,0.86,0));
+  const eyeM = mat(0x1b1410);
+  for(const s of [-1,1]) w.add(mesh(new THREE.SphereGeometry(0.024,6,4), eyeM,s*0.062,0.89,0.152));
+  const arms = [];
+  for(const s of [-1,1]){
+    const p = new THREE.Group(); p.position.set(s*0.235,0.64,0);
+    const arm = mesh(new THREE.CylinderGeometry(0.05,0.045,0.36,6), bodyM,0,-0.17,0); arm.rotation.z = s*0.12; p.add(arm);
+    p.add(mesh(new THREE.SphereGeometry(0.05,6,5), skinM,s*0.02,-0.36,0));
+    w.add(p); arms.push(p);
+  }
+  const gold = mat(0xe0b25a,{metalness:0.7,roughness:0.3});
+  const steel = mat(0xaab3b9,{metalness:0.6,roughness:0.4});
+  switch(a.hat){
+    case 'helm': w.add(mesh(new THREE.SphereGeometry(0.19,10,6,0,Math.PI*2,0,Math.PI/2), steel,0,0.88,0)); w.add(mesh(new THREE.BoxGeometry(0.035,0.14,0.24), trimM,0,1.1,-0.02)); break;
+    case 'cone': { w.add(mesh(new THREE.CylinderGeometry(0.3,0.3,0.03,14), bodyM,0,0.98,0)); const c = mesh(new THREE.ConeGeometry(0.19,0.5,8), bodyM,0,1.24,0); c.rotation.z=0.15; w.add(c); w.add(mesh(new THREE.CylinderGeometry(0.195,0.2,0.05,8), trimM,0,1.01,0)); break; }
+    case 'hood': { const h = mesh(new THREE.SphereGeometry(0.2,10,8,0,Math.PI*2,0,Math.PI*0.55), bodyM,0,0.86,-0.02); h.rotation.x=-0.5; w.add(h); break; }
+    case 'straw': { const sm = mat(0xd9c27a); w.add(mesh(new THREE.CylinderGeometry(0.34,0.36,0.03,14), sm,0,1.0,0)); w.add(mesh(new THREE.CylinderGeometry(0.15,0.18,0.13,10), sm,0,1.07,0)); w.add(mesh(new THREE.CylinderGeometry(0.184,0.184,0.04,10), trimM,0,1.03,0)); break; }
+    case 'crown': { w.add(mesh(new THREE.SphereGeometry(0.176,10,8,0,Math.PI*2,0,Math.PI*0.45), mat(0x2a1a14),0,0.87,-0.01)); w.add(mesh(new THREE.CylinderGeometry(0.13,0.13,0.07,8), gold,0,1.04,0)); for(let i=0;i<5;i++){ const an=i/5*Math.PI*2; w.add(mesh(new THREE.ConeGeometry(0.025,0.07,4), gold,Math.sin(an)*0.12,1.1,Math.cos(an)*0.12)); } break; }
+    case 'dwarf': { const b = mesh(new THREE.ConeGeometry(0.15,0.34,8), mat(0xb5652d),0,0.66,0.1); b.rotation.x=Math.PI; w.add(b); w.add(mesh(new THREE.SphereGeometry(0.185,10,6,0,Math.PI*2,0,Math.PI/2), steel,0,0.9,0)); break; }
+    case 'goblin': { for(const s of [-1,1]){ const e = mesh(new THREE.ConeGeometry(0.05,0.24,4), skinM,s*0.2,0.92,0); e.rotation.z=-s*1.25; w.add(e); } const n = mesh(new THREE.ConeGeometry(0.04,0.12,5), skinM,0,0.86,0.2); n.rotation.x=Math.PI/2; w.add(n); w.add(mesh(new THREE.SphereGeometry(0.2,8,6), mat(0x8a6a44),0,0.5,-0.27)); w.add(mesh(new THREE.ConeGeometry(0.16,0.22,8), trimM,0,1.06,0)); break; }
+    case 'keeper': { const hair = mat(0x6b3f22); w.add(mesh(new THREE.SphereGeometry(0.178,10,8,0,Math.PI*2,0,Math.PI*0.5), hair,0,0.87,-0.01)); w.add(mesh(new THREE.SphereGeometry(0.09,8,6), hair,0,1.04,-0.1)); w.add(mesh(new THREE.BoxGeometry(0.34,0.46,0.05), mat(0xe8dcc0),0,0.4,0.235)); break; }
+  }
+  const carry = new THREE.Group(); carry.position.set(0,0.4,0.32); w.add(carry);
+  w.traverse(o => { if(o.isMesh) o.castShadow = true; });
+  return {g, w, armL:arms[0], armR:arms[1], carry};
+}
+function makeCat(){
+  const g = new THREE.Group(); const m = mat(0xd9893b), d = mat(0x8a4f1e);
+  const body = mesh(new THREE.BoxGeometry(0.16,0.15,0.36), m,0,0.15,0); g.add(body);
+  const head = new THREE.Group(); head.position.set(0,0.26,0.2); g.add(head);
+  head.add(mesh(new THREE.BoxGeometry(0.17,0.14,0.14), m));
+  for(const s of [-1,1]){ head.add(mesh(new THREE.ConeGeometry(0.035,0.07,4), d,s*0.05,0.1,0)); head.add(mesh(new THREE.SphereGeometry(0.016,5,4), mat(0x9bd35a,{emissive:0x2a4a10}),s*0.04,0.01,0.07)); }
+  for(const [x,z] of [[-0.05,0.12],[0.05,0.12],[-0.05,-0.12],[0.05,-0.12]]) g.add(mesh(new THREE.BoxGeometry(0.04,0.1,0.04), d,x,0.05,z));
+  const tail = new THREE.Group(); tail.position.set(0,0.2,-0.17); tail.add(mesh(new THREE.CylinderGeometry(0.018,0.025,0.26,5), d,0,0.12,0)); tail.rotation.x=-0.6; g.add(tail);
+  g.traverse(o => { if(o.isMesh) o.castShadow = true; });
+  g.position.set(-1.2,0,0.6);
+  return {g, tail, head, body, target:null, sitT:2, faceY:0, t:0};
+}
+function shade(hex, h){ const c = new THREE.Color(hex); c.offsetHSL(h.tint*0.035, 0, h.tint*0.055); return c.getHex(); }
+const lookOf = h => Object.assign({}, ARCH[h.cls], {body:shade(ARCH[h.cls].body, h)});
+
+const ICONS = {}, FACES = {};
+let studio = null;
+function shoot(obj, frameFn){
+  if(!studio){
+    const r = new THREE.WebGLRenderer({alpha:true, antialias:true, preserveDrawingBuffer:true}); r.setPixelRatio(1); r.setSize(128,128); r.setClearColor(0,0);
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff1d6,0x3a2a1a,0.95)); const dl = new THREE.DirectionalLight(0xffffff,0.85); dl.position.set(2,3,4); sc.add(dl);
+    studio = {r, sc, cam:new THREE.PerspectiveCamera(30,1,0.01,20)};
+  }
+  studio.sc.add(obj); frameFn(studio.cam); studio.r.render(studio.sc, studio.cam); const u = studio.r.domElement.toDataURL(); studio.sc.remove(obj); return u;
+}
+function makeIcons(){
+  for(const t of TYPES){ const it = buildItem(t), box = new THREE.Box3().setFromObject(it), c = box.getCenter(V(0,0,0)), sz = box.getSize(V(0,0,0)).length();
+    ICONS[t] = shoot(it, cam => { cam.position.set(c.x+sz*.75, c.y+sz*.6, c.z+sz*1.75); cam.lookAt(c); }); }
+}
+const iconHTML = t => `<img src="${ICONS[t]||''}" alt="">`;
+function faceURL(h){
+  const k = h.cls + h.tint; if(FACES[k]) return FACES[k];
+  const c = makeCharacter(lookOf(h));
+  return FACES[k] = shoot(c.g, cam => { cam.position.set(.55,1.12,2.0); cam.lookAt(0,.86,0); });
+}
+const faceHTML = h => `<span class="face"><img src="${faceURL(h)}" alt=""></span>`;
+
+/* ---------------- the hall ---------------- */
+const stage = {hall:null, map:null};
+const lights = {}, props = {}, fire = [], papers = [], hot = [];
+const DOOR_IN = V(-4.1,0,2.0), DOOR_OUT = V(-6.3,0,2.0), STREET = V(-7.2,0,4.3);
+const IDLE = [[-3.7,-2.7],[-2.9,-2.5],[1.0,-1.6],[0.3,2.1],[1.5,1.6],[-2.6,2.2],[-3.9,-.6],[1.5,.2],[-.9,2.4],[2.4,2.3],[.4,2.75]].map(p => V(p[0],0,p[1]));
+const HEARTH = [[-1.9,-2.3],[-.5,-2.25],[-1.2,-1.75],[.25,-2.6],[-2.55,-2.75],[-.2,-1.55],[-2.1,-1.5],[.6,-1.9]].map(p => V(p[0],0,p[1]));
+const BEDS = [];
+function add(parent, geo, m, x, y, z, o){ const k = mesh(geo, m, x, y, z); k.castShadow = k.receiveShadow = true; if(o) for(const a in o) k.rotation[a] = o[a]; parent.add(k); return k; }
+const box = (w,h,d) => new THREE.BoxGeometry(w,h,d), cyl = (a,b,h,n) => new THREE.CylinderGeometry(a,b,h,n||8);
+function bunk(x){
+  const g = new THREE.Group(), wood = mat(0x6e4427), dark = mat(0x4a2d1a); g.position.set(x,0,-2.95);
+  for(const sx of [-.48,.48]) for(const z of [-.95,.95]) add(g, box(.09,1.75,.09), dark, sx,.87,z);
+  [[.38,0x7c2a2c],[1.2,0x2f5a4c]].forEach(([y,c]) => { add(g, box(.98,.1,1.95), wood, 0,y,0); add(g, box(.86,.1,1.8), mat(0xe2d6b8), 0,y+.1,0); add(g, box(.9,.1,1.15), mat(c), 0,y+.13,.32); add(g, box(.6,.1,.3), mat(0xf2ead6), 0,y+.18,-.68); });
+  for(const y of [.6,.85,1.1]) add(g, box(.3,.04,.04), dark, .25,y,1.0);
+  BEDS.push(V(x,1.42,-2.75), V(x,.6,-2.75)); return g;
+}
+function buildHall(){
+  const g = stage.hall = new THREE.Group(); scene.add(g);
+  const side = mat(0x2a1c13), earth = mat(0x1d2621), timber = mat(0x47301f), wood = mat(0x7a4c2b), dark = mat(0x4b2f1d), iron = mat(0x2b2b2b,{metalness:.5}), brass = mat(0xd6a548,{metalness:.7,roughness:.35});
+  const fl = new THREE.MeshStandardMaterial({map:texPlanks(), roughness:.92}), cob = new THREE.MeshStandardMaterial({map:texCobble(), roughness:1});
+  add(g, box(10.4,.4,7.2), [side,side,fl,side,side,side], 0,-.2,-.6); add(g, box(3.6,.36,9.4), [earth,earth,cob,earth,earth,earth], -7,-.2,.5);
+  const plaster = new THREE.MeshStandardMaterial({map:texPlaster(), roughness:.95});
+  const wall = (w,h,d,x,y,z) => { add(g, box(w,h,d), plaster, x,y,z).castShadow = false; };
+  wall(10.4,3.2,.2,0,1.6,-4.1); wall(.2,3.2,5.65,-5.1,1.6,-1.375); wall(.2,3.2,.45,-5.1,1.6,2.775); wall(.2,1.05,1.1,-5.1,2.675,2);
+  const beam = (w,h,d,x,y,z) => { add(g, box(w,h,d), timber, x,y,z).castShadow = false; };
+  for(const x of [-4.92,-2.45,.1,5.12]) beam(.16,3.2,.1,x,1.6,-3.97);
+  beam(10.3,.18,.1,0,3.1,-3.96); for(const z of [-2.2,1.36,2.64]) beam(.1,3.2,.16,-4.97,1.6,z); beam(.08,.18,7,-4.97,3.1,-.6); beam(.26,.16,1.4,-5.1,2.2,2);
+  const pivot = new THREE.Group(); pivot.position.set(-5.2,0,1.45); pivot.rotation.y = -1.2; g.add(pivot);
+  add(pivot, box(.07,2.05,1.05), mat(0x6a4226), 0,1.03,.525); for(const y of [.45,1.6]) add(pivot, box(.09,.07,1), iron, 0,y,.525);
+
+  // hearth
+  const stone = [0x777a73,0x6a6e68,0x85877e,0x5f635e].map(c => mat(c)), hx = -1.18;
+  for(const s of [-1,1]) for(let i=0;i<4;i++) add(g, box(.44,.36,.6+.06*(i%2)), stone[(i+(s>0?1:0))%4], hx+s*.78,.18+i*.36,-3.72);
+  for(let i=0;i<4;i++) add(g, box(.5,.32,.62), stone[i], hx-.75+i*.5,1.6,-3.7);
+  add(g, box(2.3,.1,.8), dark, hx,1.82,-3.66); add(g, box(1.5,1.3,.4), stone[1], hx,2.5,-3.85); add(g, box(2.2,.1,1), stone[3], hx,.05,-3.4); add(g, box(1.1,1.4,.06), mat(0x17110d), hx,.75,-3.95);
+  for(const [x,r] of [[-.18,.3],[.16,-.25],[0,.05]]) add(g, cyl(.07,.07,.75,6), dark, hx+x,.2,-3.6,{z:Math.PI/2,y:r});
+  [[0,.42,.2,0xff8a2a],[-.2,.3,.14,0xff6a1c],[.2,.32,.14,0xff6a1c],[.02,.28,.1,0xffd36a]].forEach(([x,h,r,c],i) => { const f = mesh(new THREE.ConeGeometry(r,h,6), new THREE.MeshBasicMaterial({color:c}), hx+x,.27+h/2,-3.6+(i===3?.12:0)); g.add(f); fire.push(f); });
+  lights.fire = new THREE.PointLight(0xff9440,1.4,8,1.3); lights.fire.position.set(hx,.95,-2.9); g.add(lights.fire);
+  props.mantel = new THREE.Group(); g.add(props.mantel);
+  add(g, cyl(.05,.06,.22), mat(0xefe6d0), hx-.8,1.98,-3.6); add(g, cyl(.05,.06,.16), mat(0xefe6d0), hx-.62,1.95,-3.55);
+  const trophy = new THREE.Group(); trophy.position.set(hx+.75,1.87,-3.6); trophy.scale.setScalar(.8); trophy.add(buildItem('helm')); g.add(trophy);
+  // crest
+  const tex = canvasTex(256,320,(x,W,H) => { x.fillStyle='#1f3a32'; x.fillRect(0,0,W,H); x.fillStyle='#e3b55e'; x.fillRect(0,0,W,14); x.strokeStyle='#e3b55e'; x.lineWidth=5; x.strokeRect(18,30,W-36,H-60);
+    x.lineWidth=13; x.lineCap='round'; for(const s of [-1,1]){ x.beginPath(); x.moveTo(W/2-s*52,225); x.lineTo(W/2+s*52,85); x.stroke(); x.beginPath(); x.moveTo(W/2-s*52,188); x.lineTo(W/2-s*18,212); x.stroke(); }
+    x.beginPath(); x.arc(W/2,155,26,0,7); x.fillStyle='#7a2632'; x.fill(); x.lineWidth=6; x.stroke(); });
+  const ban = add(g, new THREE.PlaneGeometry(1.0,1.25), new THREE.MeshStandardMaterial({map:tex,roughness:1,side:THREE.DoubleSide}), hx,2.48,-3.63); ban.castShadow = false; add(g, cyl(.025,.025,1.2,6), brass, hx,3.1,-3.62,{z:Math.PI/2});
+
+  // notice board
+  const nb = props.board = new THREE.Group(); nb.position.set(-3.68,0,-3.9); g.add(nb); nb.userData.go = 'quests'; hot.push(nb);
+  add(nb, box(2.0,1.35,.07), mat(0x8a6238), 0,1.75,0); for(const y of [1.05,2.45]) add(nb, box(2.16,.11,.12), dark, 0,y,0); for(const x of [-1.03,1.03]) add(nb, box(.11,1.5,.12), dark, x,1.75,0);
+  [[-.62,2.05,.08],[.05,2.1,-.06],[.65,2.0,.05],[-.35,1.45,-.05],[.38,1.45,.09],[-.8,1.4,.12],[.82,1.42,-.1]].forEach(([x,y,r],i) => { const p = new THREE.Group(); p.position.set(x,y,.045); p.rotation.z = r;
+    p.add(mesh(box(.42,.5,.012), mat(i===5?0xe8b0a0:i===6?0xb9a9e0:0xefe5cd))); for(let k=0;k<4;k++) p.add(mesh(box(k?.28:.2,.025,.004), mat(0x6b5a40),0,.14-k*.09,.009)); p.add(mesh(new THREE.SphereGeometry(.03,6,5), mat(0xb3262e),0,.22,.02)); nb.add(p); papers.push(p); });
+
+  // bunks
+  props.b1 = bunk(1.35); props.b2 = bunk(2.65); props.b3 = bunk(3.95); for(const b of [props.b1,props.b2,props.b3]){ g.add(b); b.userData.go = 'heroes'; hot.push(b); }
+
+  // long table
+  const lt = props.table = new THREE.Group(); lt.position.set(-1.5,0,.25); g.add(lt);
+  add(lt, box(2.7,.09,.9), wood, 0,.72,0); for(const x of [-1.1,1.1]) add(lt, box(.12,.7,.7), dark, x,.35,0);
+  for(const z of [-.78,.78]){ add(lt, box(2.5,.07,.28), wood, 0,.4,z); for(const x of [-1,1]) add(lt, box(.08,.38,.24), dark, x,.19,z); }
+  for(const [x,z] of [[-.9,.2],[-.3,-.22],[.45,.24],[1,-.15]]){ add(lt, cyl(.06,.05,.15), mat(0x8a5f3e), x,.84,z); }
+  add(lt, cyl(.16,.13,.05,10), mat(0xb9a27a), .1,.79,.05); add(lt, new THREE.SphereGeometry(.09,7,5), mat(0xc88a3e), .1,.85,.05);
+  const cl = makeLantern(); cl.g.position.set(-.6,.77,0); lt.add(cl.g); lights.glow = [cl.glow]; lights.table = new THREE.PointLight(0xffb560,.6,6,1.4); lights.table.position.set(-2.1,1.5,.25); g.add(lights.table);
+  const rug = mesh(new THREE.PlaneGeometry(4,2.7), new THREE.MeshStandardMaterial({map:texRug(),roughness:1}), -1.5,.006,.25); rug.rotation.x = -Math.PI/2; rug.receiveShadow = true; g.add(rug);
+  props.table2 = new THREE.Group(); props.table2.position.set(.5,0,.25); g.add(props.table2); add(props.table2, box(1.3,.09,.9), wood, 0,.72,0); add(props.table2, box(.12,.7,.7), dark, .5,.35,0); for(const z of [-.78,.78]) add(props.table2, box(1.2,.07,.28), wood, 0,.4,z);
+
+  // map table
+  const mt = props.map = new THREE.Group(); mt.position.set(3.35,0,.65); mt.rotation.y = -.12; g.add(mt); mt.userData.go = 'map'; hot.push(mt);
+  const mtex = canvasTex(256,192,(x,W,H) => { x.fillStyle='#e6d6ae'; x.fillRect(0,0,W,H); x.fillStyle='#9fc0b6'; x.beginPath(); x.moveTo(W,40); x.quadraticCurveTo(190,100,W,H); x.fill(); x.fillStyle='#7f9a5f'; for(let i=0;i<26;i++){ x.beginPath(); x.arc(40+Math.random()*60,30+Math.random()*50,6,0,7); x.fill(); } x.fillStyle='#8d7a62'; for(let i=0;i<8;i++){ const a=90+i*12,b=60-(i%3)*10; x.beginPath(); x.moveTo(a-12,b+16); x.lineTo(a,b-10); x.lineTo(a+12,b+16); x.fill(); } x.strokeStyle='#7a2632'; x.lineWidth=3; x.setLineDash([7,6]); x.beginPath(); x.moveTo(128,110); x.quadraticCurveTo(80,90,60,60); x.moveTo(128,110); x.quadraticCurveTo(170,150,205,120); x.stroke(); x.fillStyle='#7a2632'; x.beginPath(); x.arc(128,110,6,0,7); x.fill(); });
+  add(mt, box(1.9,.1,1.4), dark, 0,.76,0); for(const x of [-.8,.8]) for(const z of [-.55,.55]) add(mt, box(.13,.75,.13), dark, x,.37,z);
+  const sheet = mesh(new THREE.PlaneGeometry(1.7,1.22), new THREE.MeshStandardMaterial({map:mtex,roughness:1}), 0,.816,0); sheet.rotation.x = -Math.PI/2; sheet.receiveShadow = true; mt.add(sheet);
+  for(const [x,z,c] of [[-.45,-.25,0x7a2632],[.4,.2,0x2f5a4c],[0,.1,0xd6a548]]){ add(mt, cyl(.012,.012,.2,5), iron, x,.91,z); add(mt, box(.13,.08,.01), mat(c), x+.065,.97,z); }
+  const ml = makeLantern(); ml.g.position.set(.72,.81,-.48); mt.add(ml.g); lights.glow.push(ml.glow); lights.map = new THREE.PointLight(0xffb560,.6,5,1.4); lights.map.position.set(3.9,1.6,.4); g.add(lights.map);
+
+  // raven perch
+  const rp = new THREE.Group(); rp.position.set(-4.35,0,.45); g.add(rp); add(rp, cyl(.18,.22,.08), dark, 0,.04,0); add(rp, cyl(.03,.04,1.3,6), wood, 0,.68,0); add(rp, box(.6,.05,.05), wood, 0,1.32,0,{y:.6}); add(rp, cyl(.07,.05,.05), brass, .2,1.37,-.13);
+  props.raven = makeRaven(); props.raven.g.position.set(-4.35,1.35,.45); props.raven.g.rotation.y = .7; g.add(props.raven.g); props.raven.g.userData.go = 'road'; hot.push(props.raven.g);
+  props.raven2 = makeRaven(); props.raven2.g.position.set(-4.55,1.35,.6); props.raven2.g.rotation.y = 1.3; props.raven2.g.scale.setScalar(.85); g.add(props.raven2.g);
+
+  // arms on the west wall, barrel, cot, shop crate
+  for(const [t,y,z] of [['shield',1.95,-1.4],['sword',1.7,-.75],['bow',1.7,-.15]]){ const i = buildItem(t); i.scale.setScalar(1.9); i.rotation.y = Math.PI/2; i.position.set(-4.9,y-.35,z); g.add(i); }
+  const barrel = (x,z) => { const b = new THREE.Group(); b.position.set(x,0,z); g.add(b); add(b, cyl(.27,.24,.62,10), wood, 0,.31,0); for(const y of [.1,.52]){ const h = mesh(new THREE.TorusGeometry(.265,.015,4,14), iron, 0,y,0); h.rotation.x = Math.PI/2; b.add(h); } };
+  barrel(-4.55,-1.75); barrel(-4.5,-2.4);
+  props.cot = new THREE.Group(); props.cot.position.set(4.35,0,2.3); g.add(props.cot); add(props.cot, box(1.7,.3,.8), dark, 0,.2,0); add(props.cot, box(1.6,.12,.72), mat(0xf0ead8), 0,.4,0); add(props.cot, box(.28,.1,.55), mat(0xffffff), .6,.5,0); add(props.cot, box(.3,.012,.1), mat(0xb3262e), -.3,.465,0); add(props.cot, box(.1,.012,.3), mat(0xb3262e), -.3,.466,0);
+  const crate = new THREE.Group(); crate.position.set(4.6,0,-1.2); g.add(crate); crate.userData.go = 'shop'; hot.push(crate); add(crate, box(.75,.5,.6), mat(0x8d6a42), 0,.25,0); for(const y of [.12,.4]) add(crate, box(.79,.06,.64), dark, 0,y,0); [['potion',-.2],['elixir',.02],['potion',.22]].forEach(([t,x]) => { const i = buildItem(t); i.position.set(x,.5,0); crate.add(i); });
+  const post = new THREE.Group(); post.position.set(-6.7,0,-1); g.add(post); add(post, cyl(.05,.07,2.6,6), iron, 0,1.3,0); add(post, box(.5,.04,.04), iron, .22,2.5,0); const sl = makeLantern(); sl.g.position.set(.42,2.15,0); post.add(sl.g); lights.streetGlow = sl.glow; lights.street = new THREE.PointLight(0xffb05a,0,7,1.5); lights.street.position.set(-6.3,2.1,-1); g.add(lights.street);
+  cat = makeCat(); cat.g.position.set(-.6,0,-2.5); g.add(cat.g);
+  const N = 60, pos = new Float32Array(N*3); for(let i=0;i<N;i++){ pos[i*3]=rnd(-4.5,4.5); pos[i*3+1]=rnd(.3,2.9); pos[i*3+2]=rnd(-3.6,2.4); }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(pos,3)); props.dust = new THREE.Points(dg, new THREE.PointsMaterial({color:0xffe3a6,size:.035,transparent:true,opacity:.4,depthWrite:false})); g.add(props.dust);
+}
+let cat;
+function makeRaven(){
+  const g = new THREE.Group(), b = mat(0x20242b), body = new THREE.Group(); g.add(body);
+  const t = mesh(new THREE.SphereGeometry(.12,8,6), b, 0,.13,0); t.scale.set(.85,.9,1.35); body.add(t); body.add(mesh(new THREE.SphereGeometry(.08,8,6), b, 0,.27,.11));
+  const bk = mesh(new THREE.ConeGeometry(.028,.12,5), mat(0x5a5348), 0,.265,.22); bk.rotation.x = Math.PI/2; body.add(bk); const tl = mesh(box(.1,.02,.2), b, 0,.09,-.2); tl.rotation.x = .3; body.add(tl);
+  for(const s of [-1,1]) body.add(mesh(new THREE.SphereGeometry(.013,5,4), mat(0xffe0a0,{emissive:0x806020}), s*.05,.29,.17));
+  const letter = mesh(box(.12,.05,.05), mat(0xefe5cd), 0,.03,.12); body.add(letter); g.traverse(o => { if(o.isMesh) o.castShadow = true; }); return {g, body, letter};
+}
+
+/* ---------------- the map ---------------- */
+const MX = 60, SPOT = {town:[0,.5], greywood:[-3.6,-1.5], ashpeaks:[.3,-3], lowlands:[-3.1,2.5], coast:[4.5,1.5], larkspur:[.9,3.2], collegium:[-2.3,-3.1], barrow:[3.5,-1.7]};
+const spot = k => V(MX + SPOT[k][0], .12, SPOT[k][1]);
+const ROAD = {};
+function buildMap(){
+  const g = stage.map = new THREE.Group(); scene.add(g);
+  const grass = mat(0x55754a), dirt = mat(0x5b4430), m = (geo,c,x,y,z,o) => add(g, geo, typeof c === 'number' ? mat(c) : c, MX+x, y, z, o);
+  m(box(12,.5,9.2), [dirt,dirt,grass,dirt,dirt,dirt], 0,-.25,0); m(box(12.5,.2,9.7), 0x3a2618, 0,-.58,0);
+  // sea
+  const sea = new THREE.Shape(); sea.moveTo(6,-4.6); sea.lineTo(6,1.2); sea.bezierCurveTo(5.4,.9,5.6,-.3,5.0,-.8); sea.bezierCurveTo(4.3,-1.6,5,-2.6,4.2,-3.2); sea.bezierCurveTo(3.6,-3.8,3.4,-4.2,3.4,-4.6); 
+  const sg = new THREE.ShapeGeometry(sea,10); props.sea = mesh(sg, mat(0x2f7a80,{roughness:.35}), MX,.02,0); props.sea.rotation.x = -Math.PI/2; props.sea.receiveShadow = true; g.add(props.sea);
+  // roads
+  for(const k in SPOT){ if(k === 'town') continue; const a = spot('town'), b = spot(k), mid = a.clone().lerp(b,.5), d = b.clone().sub(a); mid.x += -d.z*.16; mid.z += d.x*.16; const c = ROAD[k] = new THREE.QuadraticBezierCurve3(a, mid, b); const n = Math.round(c.getLength()/.17); for(let i=2;i<n;i++){ const p = c.getPoint(i/n); m(cyl(.055,.06,.03,6), 0xcdb98a, p.x-MX,.015,p.z); } }
+  ROAD.town = new THREE.QuadraticBezierCurve3(spot('town'), V(MX+.5,.12,.9), V(MX+.75,.12,.6));
+  const house = (x,z,s,c,r) => { m(box(.34*s,.26*s,.3*s), 0xcfc6ad, x,.13*s,z,{y:r||0}); m(new THREE.ConeGeometry(.3*s,.24*s,4), c, x,.38*s,z,{y:(r||0)+Math.PI/4}); };
+  const tree = (x,z,s,c) => { m(cyl(.03,.04,.16,5), 0x4a2f1c, x,.08,z); m(new THREE.ConeGeometry(.17*s,.46*s,6), c, x,.16+.2*s,z); };
+  // town: the hall is the big one
+  house(-.35,.1,1.5,0x1f3a32,.2); house(.35,.05,1,0x7a2632,-.2); house(-.55,.75,.9,0x7a4c2b,.4); house(.1,-.3,.85,0x7a4c2b,0); house(.55,.95,.8,0x7a4c2b,.3); m(box(.02,.5,.02), 0x2b2b2b, -.35,.75,.1); m(box(.2,.12,.01), 0xe3b55e, -.25,.93,.1);
+  for(let i=0;i<46;i++){ const a = Math.random()*7, r = Math.sqrt(Math.random())*1.55, x = -4.3+Math.cos(a)*r*1.05, z = -1.5+Math.sin(a)*r; if(Math.hypot(x+3.6,z+1.5) > .4 && x > -5.8) tree(x,z,rnd(.8,1.35), pick([0x3c5a45,0x47664c,0x33503f])); }
+  [[.1,-3.75,1.5],[1,-3.6,1.9],[1.75,-3.1,1.25],[-.45,-3.9,1],[1.5,-4,1.4],[2.3,-3.85,.9]].forEach(([x,z,h]) => { m(new THREE.ConeGeometry(h*.52,h,6), 0x716d69, x,h/2,z,{y:x}); m(new THREE.ConeGeometry(h*.2,h*.38,6), 0xe9eceb, x,h*.815,z,{y:x}); });
+  m(new THREE.SphereGeometry(.09,6,5), new THREE.MeshBasicMaterial({color:0xff7a30}), 1,1.88,-3.6);
+  for(let i=0;i<5;i++) for(let k=0;k<2;k++) m(box(.85,.04,.5), [0xc2a24e,0x86984a,0xa88640][(i+k)%3], -5.1+i*.75-(k*.3),.03,3.1+k*.75,{y:.12}); house(-3.6,2.2,.95,0xb08a3c,.3); house(-2.6,2.2,.8,0xb08a3c,-.3);
+  m(cyl(.16,.2,.8), 0xe6e0cf, 5.15,.4,.9); m(cyl(.12,.12,.16), 0xffd98a, 5.15,.88,.9); m(new THREE.ConeGeometry(.18,.2,8), 0x7a2632, 5.15,1.05,.9); house(4.7,2,.9,0x3f6070,.4); house(4.1,1.9,.8,0x3f6070,-.2);
+  const boat = new THREE.Group(); boat.position.set(MX+5.4,.06,-1.9); boat.add(mesh(box(.42,.1,.17), mat(0x6a4226))); boat.add(mesh(cyl(.012,.012,.42,5), mat(0x4a2f1c),0,.22,0)); boat.add(mesh(box(.02,.26,.2), mat(0xefe5cd),.02,.26,.0)); g.add(boat); props.boat = boat;
+  house(.5,3.6,1,0x7a4c2b,.2); house(1.35,3.55,1,0x8a5a33,-.3); house(1.6,2.95,.85,0x7a4c2b,.1); m(cyl(.05,.06,.5,6), 0x777a73, .75,.4,3.75);
+  m(cyl(.24,.3,1.05), 0x8c8798, -2.1,.52,-3.75); m(new THREE.ConeGeometry(.33,.55,8), 0x4b3a78, -2.1,1.32,-3.75); m(cyl(.15,.18,.65), 0x8c8798, -2.6,.32,-3.5); m(new THREE.ConeGeometry(.22,.36,8), 0x4b3a78, -2.6,.83,-3.5); m(box(.7,.35,.4), 0x8c8798, -1.5,.17,-3.95);
+  [[3.2,-2.3,.55],[4.0,-2.2,.42],[3.0,-1.35,.35],[3.95,-1.3,.4]].forEach(([x,z,r]) => { const s = m(new THREE.SphereGeometry(r,9,6,0,7,0,1.6), 0x47603f, x,0,z); s.scale.y = .75; }); m(box(.3,.32,.1), 0x15110f, 3.32,.14,-1.82); for(const x of [3.13,3.51]) m(box(.09,.4,.14), 0x85877e, x,.2,-1.8); m(box(.5,.09,.16), 0x85877e, 3.32,.42,-1.8);
+  for(const [x,z] of [[-1.7,1.3],[2.2,1.9],[2.5,.4],[-1.4,-1.2],[1.9,-.9],[-.9,3.8],[3,3.6],[-5.5,1.2],[5.3,3.6],[2.6,3.9],[-2.2,.2]]) tree(x,z,rnd(.7,1.1),0x4d6b45);
+  g.visible = false;
+  for(const k in PLACES){ const e = document.createElement('div'); e.className = 'place'; e.textContent = PLACES[k].name; e.hidden = true; $('#bubbles').appendChild(e); labels.push({e, p:spot(k).add(V(0,k==='ashpeaks'?1.5:k==='collegium'?1.6:k==='town'?0:.75,k==='town'?1.15:-.3))}); }
+}
+const labels = [];
+
+/* ---------------- camera ---------------- */
+const FOV = 34, EL = 0.66, AZ = 0.6, TITLE_EL = 0.42;
+const camDir = (az, el = EL) => V(Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el));
+const FRAMES = {
+  title:{target:V(-.8,.9,-.9), el:.42, pts:[V(-4.6,0,-4),V(3.6,0,-4),V(-4.6,0,2.2),V(3.6,0,2.2),V(-1,2.8,-4)]},
+  hall:{target:V(0,.9,-.6), pts:[V(-5.2,0,-4.2),V(5.2,0,-4.2),V(-5.2,0,3),V(5.2,0,3),V(-5.2,3.2,-4.2),V(5.2,3.2,-4.2),V(-5.2,3.2,3)]},
+  map:{target:V(MX,.2,0), el:.98, az:.16, pts:[V(MX-5.9,0,-4.5),V(MX+5.9,0,-4.5),V(MX-5.9,0,4.5),V(MX+5.9,0,4.5),V(MX+1,1.9,-3.6)]},
+};
+let W = innerWidth, H = innerHeight, mode = 'title', view = 'hall';
+const area = {x:0, y:70, w:300, h:300}, cs = {t:V(0,.9,-.6), d:30, x:0, y:70, w:300, h:300, el:EL, az:AZ, init:false}, want = {t:V(0,0,0), d:30};
+function fitDistance(pts, target, aspect, el, az = AZ){
+  fitCam.aspect = aspect; fitCam.fov = FOV; fitCam.clearViewOffset(); fitCam.updateProjectionMatrix();
+  const dir = camDir(az, el); let lo = 2, hi = 120; const v = new THREE.Vector3();
+  for(let i=0;i<24;i++){
+    const mid = (lo+hi)/2; fitCam.position.copy(target).addScaledVector(dir, mid); fitCam.lookAt(target); fitCam.updateMatrixWorld(true);
+    let ok = true; for(const p of pts){ v.copy(p).project(fitCam); if(Math.abs(v.x)>0.97 || Math.abs(v.y)>0.94){ ok=false; break; } }
+    if(ok) hi = mid; else lo = mid;
+  }
+  return hi;
+}
+function computeFraming(snap){ const f = FRAMES[mode]; want.t.copy(f.target); want.d = fitDistance(f.pts, f.target, area.w/area.h, f.el || EL, f.az); want.el = f.el || EL; if(snap || !cs.init){ cs.t.copy(want.t); cs.d = want.d; cs.el = want.el; cs.az = f.az || AZ; Object.assign(cs, area); cs.init = true; } }
+function layout(){
+  W = innerWidth; H = innerHeight; if(!renderer) return; renderer.setSize(W,H);
+  const top = $('#hud').offsetHeight; document.documentElement.style.setProperty('--hud-h', top + 'px');
+  if(mode === 'title'){ area.x = 0; area.w = W; area.y = Math.max(0, $('.title-top').getBoundingClientRect().bottom - 8); area.h = Math.max(170, $('.title-menu').getBoundingClientRect().top - area.y + 8); }
+  else { const sh = $('#main').getBoundingClientRect(), wide = W >= 1000; area.x = 0; area.y = top - 6; area.w = wide ? sh.left : W; area.h = Math.max(170, (wide ? H - 20 : sh.top) - area.y); }
+  computeFraming();
+}
+let T = 0;
+function updateCamera(dt){
+  const k = 1 - Math.exp(-dt*3.2); cs.t.lerp(want.t,k); cs.d += (want.d-cs.d)*k; for(const a of ['x','y','w','h']) cs[a] += (area[a]-cs[a])*k; cs.el += (want.el-cs.el)*k;
+  camera.aspect = cs.w/cs.h; camera.setViewOffset(cs.w, cs.h, -cs.x, -cs.y, W, H); camera.updateProjectionMatrix();
+  const drift = reduceMotion ? 0 : mode === 'title' ? -.15 + Math.sin(T*.07)*.5 : mode === 'map' ? Math.sin(T*.1)*.04 : Math.sin(T*.16)*.025; cs.az += ((FRAMES[mode].az || AZ) + drift - cs.az)*(mode === 'title' ? 1 : k);
+  camera.position.copy(cs.t).addScaledVector(camDir(cs.az,cs.el), cs.d); camera.lookAt(cs.t); camera.updateMatrixWorld();
+}
+const pv = V(0,0,0);
+function toScreen(p){ pv.copy(p).project(camera); return [(pv.x+1)/2*W, (1-pv.y)/2*H]; }
+
+/* The hall follows the player's own clock: dawn, noon, dusk and night outside are the real ones. */
+const C = {dawn:new THREE.Color(0xf3c08f), noon:new THREE.Color(0xfff4e0), dusk:new THREE.Color(0xef8a5a), moon:new THREE.Color(0x7f98d8), bgD:new THREE.Color(0x24312f), bgK:new THREE.Color(0x2e2627), bgN:new THREE.Color(0x0b1119)}, tc = new THREE.Color();
+function hourOf(){ const d = new Date(now()); return d.getHours() + d.getMinutes()/60; }
+const smooth = (a,b,x) => { x = clamp((x-a)/(b-a),0,1); return x*x*(3-2*x); };
+function applyLighting(){
+  const h = mode === 'title' ? 18.6 : hourOf(), day = smooth(5,7.5,h) * (1 - smooth(17.5,20,h)), dusk = Math.max(0, 1 - Math.abs(h-18)/2.2), dawn = Math.max(0, 1 - Math.abs(h-6.5)/1.8), n = 1 - day;
+  tc.copy(C.noon).lerp(C.dusk,dusk*.8).lerp(C.dawn,dawn*.8); lights.sun.color.copy(C.moon).lerp(tc,day); lights.sun.intensity = .34 + .66*day;
+  lights.sun.position.set((mode==='map'?MX:0) + 7 - 8*clamp((h-6)/12,0,1), 10, 7); lights.sun.target.position.set(mode==='map'?MX:0,0,-1);
+  lights.hemi.intensity = .34 + .26*day; const lamp = .4 + .75*n; lights.table.intensity = lamp; lights.map.intensity = lamp; lights.glow.forEach(g => g.emissiveIntensity = .6 + lamp*.6); lights.street.intensity = n*1.3; lights.streetGlow.emissiveIntensity = .2 + n*1.4;
+  const fl = reduceMotion ? 0 : Math.sin(T*11)*.07 + Math.sin(T*17.3)*.06; lights.fire.intensity = (1.0 + .7*n)*(1+fl);
+  fire.forEach((f,i) => { if(!reduceMotion){ f.scale.y = 1 + Math.sin(T*(8+i*2.3)+i*2)*.18; f.rotation.z = Math.sin(T*5+i)*.1; } });
+  scene.background.copy(C.bgD).lerp(C.bgK,dusk).lerp(C.bgN,n*.85);
+}
+
+/* ---------------- people in the hall ---------------- */
+const folk = new Map(), minis = new Map(); let hallReady = false;
+const CHATTER = {
+  eager:['Anything on the board?','I packed already.','Is it dawn yet?'], steady:['Soup is on.','No hurry.','Sharpen first. Then talk.'],
+  tight:['Who took my spoon?','Candles cost money.','I counted twice.'], proud:['They know my name in Larkspur.','I was the one who led.','Stand up straight.'],
+  tired:['Wake me for supper.','My boots are wet.','Five more minutes.'], hurt:['It only hurts when I laugh.','I am fine. Do not touch it.'],
+};
+function placeFor(h, st, i){ if(st === 'hurt') return {bed:BEDS[i % ((S.up.beds?3:2)*2)]}; if(st === 'tired') return {p:HEARTH[i % HEARTH.length], face:V(-1.18,0,-3.6)}; return {p:null}; }
+function goTo(f, pts, cb){ f.path = pts.map(p => p.clone()); f.cb = cb || null; if(f.lying){ f.lying = false; f.c.g.rotation.x = 0; f.c.g.position.y = 0; f.c.g.position.z = -1.5; } }
+/* Keep figures in step with the roster: leave by the door, come back by the door, rest by the fire, heal in bed. */
+function syncFolk(){
+  const t = now(), live = new Set(); let ti = 0, hi = 0;
+  for(const h of S.heroes){
+    let st = status(h,t); if(st === 'away' || st === 'lost'){ const f = folk.get(h.id); if(f && !f.out){ f.out = true; goTo(f, [DOOR_IN, DOOR_OUT, STREET], () => { stage.hall.remove(f.c.g); f.b.remove(); folk.delete(h.id); }); } live.add(h.id); continue; }
+    live.add(h.id); let f = folk.get(h.id), fresh = false;
+    if(f && f.out){ f.out = false; f.st = null; }
+    if(!f){ const c = makeCharacter(lookOf(h)); const b = document.createElement('div'); b.className = 'bubble'; b.hidden = true; $('#bubbles').appendChild(b); f = {h, c, b, path:[], cb:null, t:Math.random()*9, wait:rnd(1,6), say:rnd(4,22), sayT:0, face:0, sc:ARCH[h.cls].scale||1, st:null, k:0}; c.g.userData.go = 'heroes'; folk.set(h.id,f); stage.hall.add(c.g); fresh = true; c.g.position.copy(hallReady ? STREET : pick(IDLE)); }
+    f.h = h; const idx = st === 'hurt' ? hi++ : st === 'tired' ? ti++ : 0;
+    if(f.st !== st || f.idx !== idx){ f.st = st; f.idx = idx; const pl = placeFor(h,st,idx), entry = fresh && hallReady ? [DOOR_OUT, DOOR_IN] : [];
+      if(pl.bed){ const lie = () => { f.lying = true; f.c.g.position.copy(pl.bed); f.c.g.rotation.set(-Math.PI/2,0,0); }; if(fresh && !hallReady) lie(); else goTo(f, [...entry, V(pl.bed.x,0,-1.6)], lie); }
+      else if(pl.p){ if(fresh && !hallReady){ f.c.g.position.copy(pl.p); f.face = Math.atan2(pl.face.x-pl.p.x, pl.face.z-pl.p.z); } else goTo(f, [...entry, pl.p], () => { f.face = Math.atan2(pl.face.x-pl.p.x, pl.face.z-pl.p.z); }); }
+      else { goTo(f, [...entry, pick(IDLE)]); f.wait = rnd(3,8); } }
+  }
+  for(const [id,f] of folk) if(!live.has(id)){ stage.hall.remove(f.c.g); f.b.remove(); folk.delete(id); }
+  hallReady = true;
+  papers.forEach((p,i) => p.visible = i < 5 ? !!(S.board[i] && S.board[i].q) : i === 5 ? S.rescues.length > 0 : S.deep < DEEP.length && S.rep >= DEEP[S.deep].rep);
+  props.b3.visible = !!(S.up.beds); props.cot.visible = !!S.up.infirm; props.table2.visible = !!S.up.table; props.raven2.g.visible = !!S.up.loft;
+  const wr = S.trips.some(m => m.raven && !m.raven.pick && !m.res && t >= m.raven.at); props.raven.wait = wr; props.raven.letter.visible = wr;
+  syncMinis(t);
+}
+function syncMinis(t){
+  const ids = new Set();
+  for(const m of S.trips){ if(m.res) continue; ids.add(m.id); if(minis.has(m.id)) continue;
+    const g = new THREE.Group(); m.party.forEach((id,i) => { const h = hero(id); if(!h) return; const c = makeCharacter(lookOf(h)); c.g.scale.setScalar(.5*(ARCH[h.cls].scale||1)); c.g.position.set((i%2?.2:-.05)*(i?1:0), 0, -i*.3); c.g.userData.w = c.w; g.add(c.g); });
+    const f = new THREE.Group(); f.add(mesh(cyl(.015,.015,.85,5), mat(0x2b2b2b),0,.42,0)); f.add(mesh(box(.02,.2,.3), mat(0xe3b55e,{side:THREE.DoubleSide}),0,.74,-.16)); f.position.set(.17,0,.06); g.add(f);
+    const b = document.createElement('div'); b.className = 'bubble'; b.hidden = true; $('#bubbles').appendChild(b); stage.map.add(g); minis.set(m.id,{g,b,m}); }
+  for(const [id,x] of minis){ const m = S.trips.find(k => k.id === id); if(!ids.has(id)){ stage.map.remove(x.g); x.b.remove(); minis.delete(id); } else x.m = m; }
+}
+function updateFolk(dt){
+  for(const f of folk.values()){
+    f.t += dt; const g = f.c.g; let moving = false; f.k = Math.min(1, f.k + dt*3); g.scale.setScalar(Math.max(.01, f.sc*f.k));
+    if(f.path.length){ const p = f.path[0], dx = p.x-g.position.x, dz = p.z-g.position.z, d = Math.hypot(dx,dz), s = (f.out ? 2.1 : 1.35)*dt; moving = true;
+      if(d <= s){ g.position.x = p.x; g.position.z = p.z; f.path.shift(); if(!f.path.length){ const cb = f.cb; f.cb = null; if(cb) cb(); } } else { g.position.x += dx/d*s; g.position.z += dz/d*s; f.face = Math.atan2(dx,dz); } }
+    else if(f.st === 'ready'){ f.wait -= dt; if(f.wait <= 0){ f.wait = rnd(5,14); const used = [...folk.values()].map(o => o.goal); f.goal = pick(IDLE.filter(p => !used.includes(p))); goTo(f, [f.goal], () => { f.face = rnd(-.6,1.6); }); } }
+    if(!f.lying){ let df = f.face - g.rotation.y; df = Math.atan2(Math.sin(df),Math.cos(df)); g.rotation.y += df*Math.min(1,dt*8); }
+    const sw = moving ? Math.sin(f.t*9)*.55 : Math.sin(f.t*1.4)*.05; f.c.armL.rotation.x = sw; f.c.armR.rotation.x = -sw; const low = f.st === 'tired' && !moving ? -.17 : 0; f.c.w.position.y = low + (moving ? Math.abs(Math.sin(f.t*9))*.05 : Math.sin(f.t*2)*.008);
+    if(playing && mode === 'hall'){ f.say -= dt; if(f.say <= 0 && !moving && ![...folk.values()].some(o => o.sayT > 0)){ f.say = rnd(18,50); f.sayT = 2.8; f.b.textContent = pick(CHATTER[f.st === 'ready' ? f.h.mood : f.st] || CHATTER.steady); } }
+    if(f.sayT > 0) f.sayT -= dt; const show = f.sayT > 0 && mode === 'hall' && playing; f.b.hidden = !show;
+    if(show){ g.getWorldPosition(bp); bp.y += f.lying ? .5 : 1.4*f.sc; put(f.b, bp); }
+  }
+}
+const bp = V(0,0,0);
+function put(e, p){ let [x,y] = toScreen(p); const w = e.offsetWidth/2 + 6; x = clamp(x, w, Math.max(w, area.x + area.w - w)); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; }
+function updateMinis(){
+  const t = now(); let row = 0;
+  for(const x of minis.values()){ const m = x.m, k = clamp((t-m.start)/(m.end-m.start),0,1), c = ROAD[m.q.place] || ROAD.town, out = k < .4 ? k/.4 : k > .75 ? 1-(k-.75)/.25 : 1, away = k > .75;
+    const p = c.getPoint(clamp(out,.04,.97)), d = c.getTangent(clamp(out,.02,.98)); x.g.position.copy(p); x.g.position.y = .02; x.g.rotation.y = Math.atan2(d.x,d.z) + (away ? Math.PI : 0);
+    const walk = !reduceMotion && (k < .4 || k > .75); x.g.children.forEach((o,i) => { if(o.userData.w) o.userData.w.position.y = walk ? Math.abs(Math.sin(T*7+i))*.07 : 0; });
+    const show = mode === 'map' && playing; x.b.hidden = !show; if(show){ const wr = waiting(m,t); x.b.className = 'bubble' + (wr ? ' good' : ''); setText(x.b, wr ? 'A raven for you' : fmt(m.end - t)); bp.copy(p); bp.y = 1.0 + (k < .1 || k > .92 ? .75*row++ : 0); put(x.b,bp); } }
+  for(const l of labels){ l.e.hidden = !(mode === 'map' && playing); if(!l.e.hidden) put(l.e,l.p); }
+}
+function updateCat(dt){
+  cat.t += dt; const g = cat.g;
+  if(cat.target){
+    const dx = cat.target.x - g.position.x, dz = cat.target.z - g.position.z, d = Math.hypot(dx,dz), st = 0.75*dt;
+    if(d <= st){ cat.target = null; cat.sitT = rnd(3,8); }
+    else { g.position.x += dx/d*st; g.position.z += dz/d*st; cat.faceY = Math.atan2(dx,dz); }
+    cat.body.scale.y = 1; g.position.y = Math.abs(Math.sin(cat.t*12))*0.015;
+  } else {
+    cat.sitT -= dt; cat.body.scale.y = 0.85; g.position.y = 0;
+    if(cat.sitT <= 0){ const spots = [V(-1.2,0,0.6),V(-3.2,0,-0.6),V(0.6,0,0.3),V(-2.3,0,1.6),V(1.6,0,-1.4),V(-0.4,0,1.7)]; cat.target = pick(spots); }
+  }
+  let diff = cat.faceY - g.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); g.rotation.y += diff*Math.min(1, dt*6);
+  cat.tail.rotation.z = Math.sin(cat.t*3)*0.4;
+  cat.head.rotation.y = Math.sin(cat.t*0.7)*0.4;
+}
+let lastT = 0, secT = 0;
+function frame(tm){
+  requestAnimationFrame(frame); const dt = clamp((tm-lastT)/1000,0,.05); lastT = tm; T += dt; secT -= dt;
+  if(secT <= 0 && playing){ secT = .5; pulse(); }
+  stage.hall.visible = mode !== 'map'; stage.map.visible = mode === 'map';
+  updateCamera(dt); applyLighting(); updateFolk(dt); updateMinis(); if(mode !== 'map') updateCat(dt); else if(!reduceMotion){ props.boat.position.y = .06 + Math.sin(T*1.5)*.02; props.boat.rotation.z = Math.sin(T*1.2)*.06; }
+  const r = props.raven; r.body.position.y = r.wait && !reduceMotion ? Math.abs(Math.sin(T*6))*.1 : 0; r.body.rotation.y = Math.sin(T*.8)*.3;
+  const pa = props.dust.geometry.attributes.position, a = pa.array; for(let i=0;i<a.length;i+=3){ a[i] += dt*.06; if(a[i] > 4.6) a[i] = -4.6; } pa.needsUpdate = true;
+  renderer.render(scene,camera);
+}
+/* ---------------- words and numbers ---------------- */
+function fmt(ms){ const s = Math.max(0, Math.ceil(ms/1000)); if(s < 60) return s + 's'; const m = Math.floor(s/60); if(m < 10) return `${m}m ${String(s%60).padStart(2,'0')}s`; if(m < 60) return m + 'm'; const h = Math.floor(m/60); return h < 24 ? `${h}h ${String(m%60).padStart(2,'0')}m` : `${Math.floor(h/24)}d ${h%24}h`; }
+const len = ms => { const m = Math.round(ms/MIN); return m < 60 ? m + ' min' : m % 60 ? `${Math.floor(m/60)}h ${m%60}m` : `${m/60}h`; };
+function clockAt(t){ const d = new Date(t), n = new Date(now()), s = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); const dd = Math.round((new Date(d).setHours(0,0,0,0) - n.setHours(0,0,0,0))/864e5); return dd === 0 ? s : dd === 1 ? s + ' tomorrow' : dd > 1 ? s + ' in ' + dd + ' days' : s; }
+const pc = o => Math.round(o*100) + '%';
+const waiting = (m,t) => m.raven && !m.raven.pick && !m.res && (t||now()) >= m.raven.at;
+const cd = end => `<span data-end="${end}">${fmt(end-now())}</span>`;
+const STAR_D = 'M12 2.2l2.95 6.3 6.85.8-5.07 4.72 1.36 6.83L12 17.4l-6.09 3.45 1.36-6.83L2.2 9.3l6.85-.8z';
+function paintStars(r){ const e = $('#hudStars'); if(!e.children.length) e.innerHTML = [0,1,2,3,4].map(i => `<svg viewBox="0 0 24 24"><defs><clipPath id="sc${i}"><rect x="0" y="0" width="0" height="24"/></clipPath></defs><path class="st-bg" d="${STAR_D}"/><path class="st-fg" d="${STAR_D}" clip-path="url(#sc${i})"/></svg>`).join(''); e.querySelectorAll('rect').forEach((x,i) => x.setAttribute('width', clamp(r-i,0,1)*24)); setText($('#hudRepNum'), (Math.floor(r*10+1e-6)/10).toFixed(1)); }
+/* ---------------- sheets ---------------- */
+const TABS = [
+  ['quests','Contracts','<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/><path d="M12 2v4"/>'],
+  ['road','Road','<path d="M9 21c0-6 6-6 6-11"/><circle cx="15" cy="6" r="3"/><circle cx="8" cy="20" r="1.5"/>'],
+  ['heroes','Heroes','<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6"/><path d="M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3 2.700 3 5.500"/>'],
+  ['shop','Curios','<path d="M4 10h16v10H4z"/><path d="M3 10l2-6h14l2 6"/><path d="M10 20v-6h4v6"/>'],
+  ['hall','Hall','<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M12 20v-5"/>'],
+];
+let tab = 'quests', plan = null;
+function badges(){ const t = now(); return {road: S.trips.filter(m => m.res || waiting(m,t)).length}; }
+function drawNav(){ const b = badges(); $('#nav').innerHTML = TABS.map(([k,l,p]) => `<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${tab===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${l}${b[k] ? `<i aria-label="${b[k]} waiting">${b[k]}</i>` : ''}</button>`).join(''); }
+const chips = q => `<div class="chips"><span class="chip t">${len(q.dur)}</span><span class="chip">Strength ${q.str}</span>${q.perils.map(p => `<span class="chip p">${PERILS[p].name}</span>`).join('')}</div>`;
+const quests = () => [...S.rescues, ...deepQuest(), ...S.board.map(b => b.q).filter(Boolean)];
+function deepQuest(){ const d = DEEP[S.deep]; if(!d || S.rep < d.rep || S.trips.some(m => m.q.deep != null)) return []; return [{id:'deep'+S.deep, deep:S.deep, place:'barrow', title:d.title, text:d.text, tier:'deep', perils:d.perils, str:d.str, dur:d.dur, pay:Math.round(payFor(d.str,d.dur)*1.3), exp:Infinity}]; }
+const VIEWS = {
+  quests(){
+    const t = now(), act = S.trips.filter(m => !m.res).length, full = act >= maxTrips(), d = DEEP[S.deep];
+    let h = `<div class="row-h"><h3>Contracts</h3><small>${act} of ${maxTrips()} parties out</small></div>`;
+    if(S.tut < 1) h += `<div class="empty"><b>Start small.</b> The rats take one minute. Longer contracts keep going while the page is closed.</div>`;
+    if(full) h += `<div class="empty">Every party you can run is out. You can read the board, but not send anyone yet.</div>`;
+    for(const q of S.rescues) h += `<button class="q rescue" data-q="${q.id}"><div class="q-top"><b>${esc(q.title)}</b><span>${cd(q.exp)} left</span></div><p>${esc(q.text)}</p>${chips(q)}</button>`;
+    const dq = deepQuest()[0];
+    if(dq) h += `<button class="q deep" data-q="${dq.id}"><div class="q-top"><b>Barrowdeep: ${dq.title}</b><span>${dq.pay}g</span></div><p>${dq.text}</p>${chips(dq)}</button>`;
+    for(const b of S.board) h += b.q ? `<button class="q" data-q="${b.q.id}"><div class="q-top"><b>${b.q.title}</b><span>${b.q.pay}g</span></div><p>${PLACES[b.q.place].name}. ${b.q.text}</p>${chips(b.q)}</button>` : `<div class="empty">A new contract arrives in <b>${cd(b.at)}</b></div>`;
+    if(d && S.rep < d.rep) h += `<div class="empty"><b>Barrowdeep: ${d.title}.</b> Nobody will guide you down until the guild has ${d.rep.toFixed(1)} stars of renown.</div>`;
+    return h;
+  },
+  road(){
+    const t = now(); if(!S.trips.length) return `<div class="row-h"><h3>On the road</h3></div><div class="empty">Nobody is out. The road is quiet and so is the till.</div><button class="btn secondary wide" style="margin-top:10px" data-tab="quests">See the contracts</button>`;
+    const rank = m => m.res ? 0 : waiting(m,t) ? 1 : 2;
+    return `<div class="row-h"><h3>On the road</h3></div>` + S.trips.slice().sort((a,b) => rank(a)-rank(b) || a.end-b.end).map(m => {
+      const w = waiting(m,t), faces = `<div class="faces">${m.party.map(hero).filter(Boolean).map(faceHTML).join('')}</div>`;
+      if(m.res) return `<div class="trip home"><div class="trip-h">${faces}<div><b>${esc(m.q.title)}</b><span>Home since ${clockAt(m.end)}</span></div></div><button class="btn primary wide" data-home="${m.id}">Welcome them home</button></div>`;
+      const seen = m.log.filter(e => e.t <= t);
+      return `<div class="trip${w?' raven':''}"><div class="trip-h">${faces}<div><b>${esc(m.q.title)}</b><span>Home in ${cd(m.end)}, at ${clockAt(m.end)}</span></div></div><div class="bar"><i data-a="${m.start}" data-b="${m.end}" style="width:${clamp((t-m.start)/(m.end-m.start),0,1)*100}%"></i></div>`
+        + (w ? `<button class="btn primary wide" data-raven="${m.id}">Read the raven</button><p class="note" style="margin-top:6px">They will decide for themselves in ${cd(m.raven.until)}.</p>` : `<ul class="letter"><li class="${seen[seen.length-1].k||''}">${esc(seen[seen.length-1].x)}</li></ul>`)
+        + (seen.length > 1 ? `<details class="log" data-log="${m.id}"${openLogs.has(m.id)?' open':''}><summary>Road diary</summary><ul class="letter">${seen.map(e => `<li class="${e.k||''}">${esc(e.x)}</li>`).join('')}</ul></details>` : '') + `</div>`;
+    }).join('');
+  },
+  heroes(){
+    const t = now(), live = S.heroes.length;
+    const st = h => { const s = status(h,t); return s === 'ready' ? '<span class="st">Ready</span>' : s === 'away' ? '<span class="st away">On the road</span>' : s === 'lost' ? `<span class="st lost">Missing<br>${cd(h.lost)}</span>` : s === 'hurt' ? `<span class="st hurt">Wounded<br>${cd(Math.max(h.wound,h.rest))}</span>` : `<span class="st tired">Resting<br>${cd(h.rest)}</span>`; };
+    const line = h => `${h.name === ARCH[h.cls].label ? '' : ARCH[h.cls].label}, level ${h.lvl}. ${MOODS[h.mood].label}`;
+    let o = `<div class="row-h"><h3>Heroes</h3><small>${live} of ${cap()} beds</small></div>` + S.heroes.map(h => `<div class="h">${faceHTML(h)}<div><b>${esc(h.name)}</b><small>${line(h)}</small><small>Good against ${ARCH[h.cls].good.map(p => PERILS[p].name.toLowerCase()).join(' and ')}</small><div class="bar xp" title="Experience"><i style="width:${h.xp/need(h.lvl)*100}%"></i></div></div><div>${st(h)}${status(h,t)==='hurt' && S.items.potion > 0 ? `<button class="btn secondary" style="margin-top:4px" data-heal="${h.id}">Give draught</button>` : ''}</div></div>`).join('');
+    o += `<div class="row-h"><h3>In the taproom</h3><small>New faces in ${cd(S.recruitAt)}</small></div>`;
+    o += S.recruits.length ? S.recruits.map((h,i) => { const c = hireCost(h), full = live >= cap(); return `<div class="h">${faceHTML(h)}<div><b>${esc(h.name)}</b><small>${line(h)}: ${MOODS[h.mood].perk.toLowerCase()}</small><small>Good against ${ARCH[h.cls].good.map(p => PERILS[p].name.toLowerCase()).join(' and ')}</small></div><button class="btn secondary" data-hire="${i}" ${full||S.gold<c?'disabled':''}>${full ? 'No bed' : 'Hire ' + c + 'g'}</button></div>`; }).join('') : `<div class="empty">You hired everyone worth hiring. More will drift in.</div>`;
+    if(S.wall.length) o += `<div class="row-h"><h3>Remembered</h3></div><p class="wall">${S.wall.map(esc).join(', ')}</p>`;
+    return o;
+  },
+  shop(){
+    return `<div class="row-h"><h3>Hollowmere Curios</h3><small>Next door</small></div><p class="note" style="margin:2px 0 6px">Pack the right item and it answers its peril when no hero can. Each one is used up on the trip.</p>` + TYPES.map(k => { const n = S.items[k]||0, b = ITEMS[k].base; return `<div class="mrow"><span class="icon">${iconHTML(k)}</span><div class="m-name"><b>${ITEMS[k].name}</b><span>For ${PERILS[ITEM_FOR[k]].name.toLowerCase()}. You have ${n}</span></div><button class="btn ghost" data-sell="${k}" ${n?'':'disabled'} aria-label="Sell one ${ITEMS[k].name} for ${Math.round(b*.6)} gold">Sell ${Math.round(b*.6)}</button><button class="btn secondary" data-buy="${k}" ${S.gold<b?'disabled':''} aria-label="Buy one ${ITEMS[k].name} for ${b} gold">Buy ${b}</button></div>`; }).join('');
+  },
+  hall(){
+    let h = `<div class="row-h"><h3>The hall</h3><small>One building job at a time</small></div>`;
+    for(const u of UPGRADES){ if(S.up[u.id]){ h += `<div class="ucard"><b>${u.name}</b><p>${u.desc}</p><span class="chip ok" style="grid-column:2;grid-row:1">Built</span></div>`; continue; }
+      const now_ = S.build && S.build.id === u.id, lock = u.needs && !S.up[u.needs];
+      h += `<div class="ucard"><b>${u.name}</b><p>${u.desc} Takes ${len(u.dur)} to build.</p>` + (now_ ? `<span class="chip t" style="grid-column:2;grid-row:1">${cd(S.build.end)}</span>` : `<button class="btn secondary" data-up="${u.id}" ${S.build||lock||S.gold<u.cost?'disabled':''}>${lock ? 'Bunk first' : u.cost + 'g'}</button>`) + `</div>`; }
+    h += `<div class="row-h"><h3>Test hourglass</h3></div><p class="note" style="margin:0">Only in this prototype: push the guild's clock forward so you can see a whole day in a few minutes.</p><div class="glass">${[[5,'+5 min'],[60,'+1 h'],[240,'+4 h'],[480,'+8 h']].map(([m,l]) => `<button class="btn ghost" data-skip="${m}">${l}</button>`).join('')}</div>`;
+    h += `<button class="link-btn" data-how="1">How to play</button> <button class="link-btn" data-reset="1">Start over</button>`; return h;
+  },
+};
+const openLogs = new Set();
+function draw(){
+  dirty = false; const b = $('#body'), y = b.scrollTop, f = document.activeElement && b.contains(document.activeElement) ? Object.entries(document.activeElement.dataset)[0] : null;
+  b.innerHTML = VIEWS[tab](); b.scrollTop = y; if(f){ const e = b.querySelector(`[data-${f[0]}="${f[1]}"]`); if(e) e.focus({preventScroll:true}); }
+  drawNav(); hud(); syncFolk(); if(plan) drawPlan();
+}
+function hud(){
+  setText($('#hudGold'), Math.round(S.gold).toLocaleString('en-US')); paintStars(S.rep);
+  const h = hourOf(), n = h < 5 ? 'Night' : h < 8 ? 'Dawn' : h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : h < 20 ? 'Dusk' : 'Night';
+  setText($('#hudTod'), n + ' ' + new Date(now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+}
+/* Twice a second: advance the world, then touch only the numbers that move. */
+let lastDraw = '';
+function pulse(){
+  const t = now(); step(t);
+  const sig = S.heroes.map(h => status(h,t)).join() + S.trips.map(m => m.log.filter(e => e.t <= t).length + (waiting(m,t)?'w':'')).join(); if(sig !== lastDraw){ lastDraw = sig; dirty = true; }
+  if(dirty) draw(); else hud();
+  document.querySelectorAll('[data-end]').forEach(e => setText(e, fmt(e.dataset.end - t))); document.querySelectorAll('.bar [data-a]').forEach(e => e.style.width = clamp((t-e.dataset.a)/(e.dataset.b-e.dataset.a),0,1)*100 + '%');
+}
+function setTab(k){ tab = k; $('#body').scrollTop = 0; draw(); }
+function setView(v, snap){
+  if(v === view && mode === v) return; view = v; const go = () => { mode = v; layout(); computeFraming(true); $('#viewBtn').innerHTML = v === 'map' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>Hall' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map'; };
+  if(snap) return go(); $('#fade').classList.add('on'); setTimeout(() => { go(); $('#fade').classList.remove('on'); }, 230);
+}
+function toast(html){ const b = $('#toasts'), t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html; b.appendChild(t); while(b.children.length > 2) b.firstChild.remove(); setTimeout(() => t.remove(), 3700); }
+
+/* ---------------- planning ---------------- */
+function openPlan(id){ const q = quests().find(q => q.id === id); if(!q) return; plan = {q, party:[], pack:[]}; $('#plan').hidden = false; $('#planBody').scrollTop = 0; drawPlan(); sfx('click'); }
+function closePlan(){ plan = null; $('#plan').hidden = true; }
+function drawPlan(){
+  const {q} = plan, t = now(); if(!quests().some(x => x.id === q.id)){ closePlan(); toast('That contract has gone to someone else.'); return; }
+  plan.party = plan.party.filter(id => hero(id) && status(hero(id),t) === 'ready'); plan.pack = plan.pack.filter(k => S.items[k] > 0);
+  const party = plan.party.map(hero), r = computeOdds(q, party, plan.pack), top = $('#planBody').scrollTop, supX = ($('.sup')||{}).scrollLeft || 0, full = S.trips.filter(m => !m.res).length >= maxTrips();
+  const hs = S.heroes.slice().sort((a,b) => (status(b,t)==='ready') - (status(a,t)==='ready'));
+  $('#planBody').innerHTML = `<div class="pl-h"><div><h2>${esc(q.title)}</h2><p>${PLACES[q.place].name}. ${esc(q.text)}</p></div><button class="icon-btn" data-close="1" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="chips"><span class="chip t">Home at ${clockAt(t + tripDur(q,party))}</span><span class="chip">${len(tripDur(q,party))}</span>${q.pay ? `<span class="chip">Pays ${tripPay(q,party)}g</span>` : ''}</div>
+  <div class="row-h"><h3>Perils</h3></div><div class="perils">${q.perils.map(p => { const c = r.cover[p], who = Object.values(ARCH).filter(a => a.good.includes(p)).map(a => a.plural).join(', '), it = TYPES.find(i => ITEM_FOR[i] === p); return `<div class="peril${c?' ok':''}"><b>${PERILS[p].name}</b><span>${c ? esc(c.who) : who + ' or ' + ITEMS[it].name}</span></div>`; }).join('')}</div>
+  <div class="row-h"><h3>Party</h3><small>Up to ${maxParty()}. First pick leads</small></div><div class="pick">${hs.map(h => { const s = status(h,t), n = plan.party.indexOf(h.id), good = q.perils.some(p => ARCH[h.cls].good.includes(p)); return `<button data-h="${h.id}" aria-pressed="${n>=0}" data-n="${n===0?'Leads':n+1}" ${s!=='ready' || (n<0 && party.length>=maxParty()) ? 'disabled' : ''}>${faceHTML(h)}<b>${esc(h.name)}</b><small>${ARCH[h.cls].label}</small><small>Strength ${strength(h)}</small><small class="${s==='ready'&&good?'help':''}">${s==='ready' ? (good ? 'Knows this peril' : MOODS[h.mood].label) : s==='away' ? 'On the road' : s==='lost' ? 'Missing' : (s==='hurt'?'Wounded ':'Resting ') + cd(Math.max(h.wound,h.rest))}</small></button>`; }).join('')}</div>
+  <div class="row-h"><h3>Supplies</h3><small>Up to 2, used up on the trip</small></div><div class="sup">${TYPES.slice().sort((a,b) => q.perils.includes(ITEM_FOR[b]) - q.perils.includes(ITEM_FOR[a])).map(k => { const n = S.items[k]||0, on = plan.pack.includes(k), buy = !n && S.gold >= ITEMS[k].base; return `<button data-i="${k}" aria-pressed="${on}" ${(!n && !buy) || (!on && plan.pack.length>=2) ? 'disabled' : ''}><span class="icon">${iconHTML(k)}</span>${ITEMS[k].name}<small>${n ? 'Have ' + n : 'Buy ' + ITEMS[k].base + 'g'}</small></button>`; }).join('')}</div>`;
+  $('#planBody').scrollTop = top; $('.sup').scrollLeft = supX;
+  const gaps = q.perils.filter(p => !r.cover[p]).length;
+  $('#planFoot').innerHTML = `<div class="odds"><output class="${r.odds>=.7?'good':r.odds<.45?'bad':''}">${party.length ? pc(r.odds) : '–'}</output><div>${party.length ? `Strength <b>${r.power}</b> against <b>${q.str}</b>. ${gaps ? `<b>${gaps}</b> peril${gaps>1?'s':''} nobody is ready for.` : 'Every peril is answered.'}` : 'Choose who goes. Strength and the right skills set the odds.'}</div></div><div class="pl-act"><button class="btn ghost" data-close="1">Back</button><button class="btn primary" id="sendBtn" ${!party.length||full?'disabled':''}>${full ? 'Every party is out' : 'Send them out'}</button></div>`;
+}
+function send(){
+  const p = plan; if(!p || !p.party.length) return; const m = depart(p.q, p.party.slice(), p.pack.slice()); closePlan(); tab = 'road'; $('#body').scrollTop = 0; draw(); sfx('bell');
+  toast(`<b>${esc(hero(m.lead).name)}</b> will be home at <b>${clockAt(m.end)}</b>`);
+}
+
+/* ---------------- cards ---------------- */
+let cardBack = null;
+function card(html){ cardBack = document.activeElement; $('#card').innerHTML = html; $('#modal').hidden = false; $('#modal').scrollTop = 0; const b = $('#card .btn'); if(b) b.focus({preventScroll:true}); }
+function closeCard(){ $('#modal').hidden = true; if(cardBack && cardBack.isConnected) cardBack.focus({preventScroll:true}); }
+const KIND = {triumph:['Triumph','good'], success:['Job done','good'], setback:['Setback','meh'], disaster:['Disaster','bad']};
+function home(id){
+  const m = S.trips.find(x => x.id === id); if(!m || !m.res) return; const r = m.res, faces = m.party.map(hero).filter(Boolean).map(faceHTML).join(''), names = r.hurt.map(hero).filter(Boolean).map(h => h.name), lost = r.lost && hero(r.lost), final = m.q.deep === DEEP.length-1 && (r.kind === 'success' || r.kind === 'triumph') && !S.won;
+  const ups = claim(m); if(final) S.won = true; sfx(r.kind === 'triumph' || r.kind === 'success' ? 'coin' : 'bad'); const [w,c] = KIND[r.kind];
+  card(`<h1 style="font-size:28px;color:var(--parch);margin-top:0">${esc(m.q.title)}</h1><div class="faces">${faces}</div><div class="stampline ${c}">${w}</div><p class="lead">${esc(r.line)}</p>
+  <div class="loot">${r.gold ? `<span class="chip t">+${r.gold}g</span>` : ''}<span class="chip">+${r.xp} experience each</span><span class="chip ${r.rep<0?'p':''}">${r.rep<0?'−':'+'}${Math.abs(r.rep).toFixed(2)} renown</span>${r.items.map(i => `<span class="chip ok">${ITEMS[i].name}</span>`).join('')}</div>
+  ${ups.length ? `<p><b>${ups.map(esc).join(', ').replace(/, ([^,]*)$/, ' and $1')}</b> gained a level.</p>` : ''}${names.length ? `<p class="neg">Wounded: ${names.map(esc).join(', ')}.</p>` : ''}${lost ? `<p class="neg"><b>${esc(lost.name)} did not come back.</b> A search is on the board. You have ${fmt(lost.lost-now())}.</p>` : ''}
+  <details class="log"><summary>Read the road diary</summary><ul class="letter">${m.log.slice().sort((a,b) => a.t-b.t).map(e => `<li class="${e.k||''}">${esc(e.x)}</li>`).join('')}</ul></details><div class="card-actions"><button class="btn primary wide" data-ok="${final?'win':'1'}">${lost ? 'To the board' : 'Good to have you back'}</button></div>`);
+  if(lost) tab = 'quests'; save(); draw();
+}
+function raven(id){
+  const m = S.trips.find(x => x.id === id); if(!m || !waiting(m)) return; const r = RAVENS[m.raven.i], h = hero(m.lead), o = k => `<button class="btn secondary" data-ans="${k}" data-m="${m.id}">${r[k].l}<small>${r[k].s}</small></button>`; sfx('pop');
+  card(`<h1 style="font-size:28px;margin-top:0">A raven from ${esc(h.name)}</h1><div class="faces">${m.party.map(hero).filter(Boolean).map(faceHTML).join('')}</div><p class="lead">\u201c${r.text}\u201d</p><div class="opts">${o('a')}${o('b')}</div><p class="note">No answer in ${cd(m.raven.until)}, and ${esc(h.name)}, who is ${MOODS[h.mood].label.toLowerCase()}, will choose \u201c${r[favours(m)].l}\u201d.</p><div class="card-actions"><button class="btn ghost" data-ok="1">Decide later</button></div>`);
+}
+const how = () => card(`<h1>How it works</h1><p>You run the Adventurers\u2019 Guild across the lane from Hollowmere Curios. Everything here takes real time, and all of it goes on while the page is closed.</p><ol><li>Pick a contract, then a party. Answer each peril with someone who knows it, or with an item from next door.</li><li>Send them out. Short jobs take minutes. Overnight ones are for when you go to bed.</li><li>Halfway there they may send a raven. Answer it, or the leader decides by temperament.</li><li>Welcome them home for the pay and the story. Then they need rest, and sometimes a bed.</li></ol><p class="goal">Renown opens the Barrowdeep, five descents below the hills. Someone has been leaving chalk marks on the stairs.</p><div class="card-actions"><button class="btn primary wide" data-ok="1">Got it</button></div>`);
+function renownCard(){ const d = DEEP[S.deep]; card(`<h1>Renown</h1><p class="repnow">The guild has <b>${S.rep.toFixed(2)}</b> of 5 stars, from ${S.done} finished contract${S.done===1?'':'s'}.</p><ul class="tiers">${[[1.5,'Nobles come looking for work.'],...DEEP.map(d => [d.rep,'Barrowdeep: ' + d.title + '.'])].sort((a,b) => a[0]-b[0]).map(([a,x]) => `<li class="${S.rep>=a?'on':''}"><b>${a.toFixed(1)}</b><span>${x}</span></li>`).join('')}</ul><p class="note">Better renown brings harder, better paid contracts and stronger recruits. Finished jobs raise it, longer ones more. Disasters lower it.</p><div class="card-actions"><button class="btn primary wide" data-ok="1">Close</button></div>`); }
+function winCard(){ sfx('bell'); card(`<h1>Aunt Wren comes up</h1><p>She has soot on her nose and a crown in her apron pocket. She looks at the hall, at the bunks, at the people asleep by the fire.</p><p>\u201cThe barrow king and I had an agreement,\u201d she says. \u201cHe kept his dead downstairs. I kept him in candles. It is all paid up now.\u201d</p><p>Then she crosses the lane to see what you have done with her shop.</p><p class="goal">The Barrowdeep is quiet. The guild, and the contracts, go on.</p><div class="card-actions"><button class="btn primary wide" data-ok="1">Put the kettle on</button></div>`); }
+
+/* ---------------- wiring ---------------- */
+emit = (k,o) => { if(!playing || quiet) return; if(k === 'raven'){ sfx('pop'); toast(`A raven from <b>${esc(hero(o.lead).name)}</b>`); } if(k === 'home'){ sfx('bell'); toast(`<b>${esc(o.q.title)}</b>: they are home`); } if(k === 'built'){ sfx('coin'); toast(`<b>${o.name}</b> is finished`); } if(k === 'gone') toast(`<b>${esc(o.name)}</b> was never found. The name goes on the wall.`); };
+let quiet = false;
+function catchUp(){
+  const away = now() - ((S.lastSeen||Date.now()) + S.skew); quiet = true; step(now()); quiet = false;
+  const t = now(), h = S.trips.filter(m => m.res).length, r = S.trips.filter(m => waiting(m,t)).length;
+  if(away > 3*MIN && (h || r)){ tab = 'road'; toast(`You were away ${fmt(away)}. ${[h && `<b>${h}</b> ${h>1?'parties are':'party is'} home`, r && `<b>${r}</b> raven${r>1?'s':''} waiting`].filter(Boolean).join(', ')}.`); }
+}
+function enter(s){
+  S = s; hallReady = false; for(const f of folk.values()){ stage.hall.remove(f.c.g); f.b.remove(); } folk.clear(); const wasPlaying = playing; playing = true; closePlan(); catchUp();
+  $('#main').hidden = false; document.body.classList.remove('titling');
+  if(!wasPlaying){ const t = $('#title'); t.classList.add('leaving'); setTimeout(() => { t.hidden = true; t.classList.remove('leaving'); }, 750); setView('hall', true); }
+  draw(); save(); requestAnimationFrame(layout);
+}
+function renderIntro(){
+  const s = loadSave(), b = $('#introActions');
+  if(s){ const out = s.trips.filter(m => !m.res && m.end > Date.now() + s.skew).length, back = s.trips.length - out; b.innerHTML = `<button class="btn primary wide" id="btnGo"><span>Back to the hall</span><small>${back ? `${back} ${back>1?'parties are':'party is'} home` : out ? `${out} ${out>1?'parties':'party'} on the road` : Math.round(s.gold) + 'g in the till'}</small></button>`; }
+  else b.innerHTML = `<button class="btn primary wide" id="btnGo"><span>Open the guild</span><small>Three heroes, 60g, one rat problem</small></button>`;
+  $('#btnGo').onclick = () => { audio(); sfx('bell'); enter(loadSave() || newState()); };
+}
+function adopt(s){ if(!playing){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} renderIntro(); } else { closeCard(); enter(s); } }
+function paintBtns(){ paintSound(); $('#titleSound').textContent = soundOn ? 'Sound on' : 'Sound off'; }
+function wire(){
+  paintBtns(); const tog = () => { soundOn = !soundOn; try{ localStorage.setItem('hollowmere-sound', soundOn?'on':'off'); }catch(e){} paintBtns(); if(soundOn) sfx('coin'); }; $('#soundBtn').onclick = tog; $('#titleSound').onclick = tog;
+  $('#howBtn').onclick = how; $('#hudRep').onclick = renownCard; $('#viewBtn').onclick = () => { sfx('click'); setView(view === 'map' ? 'hall' : 'map'); };
+  let armed = 0;
+  $('#main').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || b.disabled) return; const d = b.dataset;
+    if(d.tab){ sfx('click'); setTab(d.tab); } else if(d.q) openPlan(d.q); else if(d.home) home(d.home); else if(d.raven) raven(d.raven); else if(d.how) how();
+    else if(d.buy){ const c = ITEMS[d.buy].base; if(S.gold >= c){ S.gold -= c; S.items[d.buy] = (S.items[d.buy]||0)+1; sfx('coin'); save(); draw(); } }
+    else if(d.sell){ if(S.items[d.sell] > 0){ S.items[d.sell]--; S.gold += Math.round(ITEMS[d.sell].base*.6); sfx('coin'); save(); draw(); } }
+    else if(d.hire){ const h = S.recruits[+d.hire], c = hireCost(h); if(S.gold >= c && S.heroes.length < cap()){ S.gold -= c; S.recruits.splice(+d.hire,1); S.heroes.push(h); sfx('bell'); save(); draw(); toast(`<b>${esc(h.name)}</b> takes a bunk`); } }
+    else if(d.heal){ const h = hero(d.heal); if(h && S.items.potion > 0){ S.items.potion--; h.wound = 0; sfx('pop'); save(); draw(); toast(`<b>${esc(h.name)}</b> is back on their feet`); } }
+    else if(d.up){ const u = UPGRADES.find(u => u.id === d.up); if(!S.build && S.gold >= u.cost){ S.gold -= u.cost; S.build = {id:u.id, end:now()+u.dur}; sfx('coin'); save(); draw(); } }
+    else if(d.skip){ S.skew += d.skip*MIN; quiet = true; step(now()); quiet = false; const n = S.trips.filter(m => m.res).length; sfx('pop'); save(); draw(); toast(`It is now <b>${clockAt(now())}</b>${n ? `. ${n} ${n>1?'parties':'party'} home` : ''}`); }
+    else if(d.reset){ if(Date.now() - armed > 4000){ armed = Date.now(); b.textContent = 'Tap again to lose everything'; b.style.color = 'var(--rose)'; } else { tab = 'quests'; enter(newState()); } }
+  });
+  $('#body').addEventListener('toggle', e => { const id = e.target.dataset && e.target.dataset.log; if(id) openLogs[e.target.open ? 'add' : 'delete'](id); }, true);
+  $('#plan').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || b.disabled) return; const d = b.dataset; if(d.close) return closePlan(); if(b.id === 'sendBtn') return send();
+    if(d.h){ const i = plan.party.indexOf(d.h); i >= 0 ? plan.party.splice(i,1) : plan.party.push(d.h); sfx('click'); drawPlan(); }
+    if(d.i){ const i = plan.pack.indexOf(d.i); if(i >= 0) plan.pack.splice(i,1); else { if(!(S.items[d.i] > 0)){ S.gold -= ITEMS[d.i].base; S.items[d.i] = 1; dirty = true; save(); sfx('coin'); hud(); } plan.pack.push(d.i); } sfx('click'); drawPlan(); } });
+  $('#modal').addEventListener('click', e => { if(e.target.id === 'modal') return closeCard(); const b = e.target.closest('button'); if(!b) return; const d = b.dataset; if(d.ok){ closeCard(); if(d.ok === 'win') winCard(); } if(d.ans){ const m = S.trips.find(x => x.id === d.m); closeCard(); if(m && waiting(m)){ answer(m, d.ans, now(), false); sfx('click'); save(); draw(); } else toast('Too late. They have already chosen.'); } });
+  addEventListener('keydown', e => { if(e.key === 'Escape'){ if(!$('#modal').hidden) closeCard(); else if(plan) closePlan(); } });
+  const ray = new THREE.Raycaster(); let down = null; $('#scene').addEventListener('pointerdown', e => down = [e.clientX,e.clientY]);
+  $('#scene').addEventListener('pointerup', e => { if(!playing || !down || Math.hypot(e.clientX-down[0],e.clientY-down[1]) > 10) return; if(mode === 'map'){ setTab('road'); return; } ray.setFromCamera({x:e.clientX/W*2-1, y:1-e.clientY/H*2}, camera);
+    const hit = ray.intersectObjects([...hot.filter(o => o.visible), ...[...folk.values()].map(f => f.c.g)], true)[0]; if(!hit) return; let o = hit.object; while(o && !o.userData.go) o = o.parent; if(!o) return; sfx('click'); if(o.userData.go === 'map'){ setView('map'); setTab('road'); } else setTab(o.userData.go); });
+  addEventListener('resize', layout); const ro = new ResizeObserver(() => layout()); ['#hud','#main','.title-top','.title-menu'].forEach(s => ro.observe($(s))); if(document.fonts) document.fonts.ready.then(layout);
+  document.addEventListener('visibilitychange', () => { if(!playing) return; if(document.hidden) save(); else { catchUp(); draw(); } });
+}
+function start(data){
+  try{ renderer = new THREE.WebGLRenderer({canvas:$('#scene'), antialias:true, powerPreference:'high-performance'}); }catch(e){ $('#glErr').hidden = false; $('#howBtn').hidden = true; return; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  camera = new THREE.PerspectiveCamera(FOV,1,.1,300); fitCam = new THREE.PerspectiveCamera(FOV,1,.1,300); scene = new THREE.Scene(); scene.background = new THREE.Color(0x1e2b2a);
+  lights.hemi = new THREE.HemisphereLight(0xc7dde4,0x5a4632,.55); scene.add(lights.hemi); scene.add(new THREE.AmbientLight(0xffffff,.14)); const s = lights.sun = new THREE.DirectionalLight(0xfff1dc,.95); scene.add(s, s.target); s.castShadow = true; s.shadow.mapSize.set(1024,1024); Object.assign(s.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:34}); s.shadow.bias = -.0006;
+  makeIcons(); buildHall(); buildMap(); document.body.classList.add('titling');
+  const saved = valid(data && data.save) || loadSave(); S = saved || newState(); syncFolk(); if(!saved) S = null; wire(); renderIntro(); layout(); computeFraming(true);
+  if(data && data.playing && saved) enter(saved);
+  requestAnimationFrame(t => { lastT = t; frame(t); }); linkCloud(adopt);
+}
+if(location.hash === '#dev') window.guildDev = {get S(){ return S; }, set S(v){ S = v; }, newState, step, now, depart, claim, computeOdds, answer, deepQuest, DEEP, UPGRADES, makeHero, hero, status, cap, maxTrips, maxParty, hireCost, draw, enter, need, setView, home, raven, waiting, quests, ITEM_FOR, ITEMS, ARCH, TYPES, setPlaying(v){ playing = v; }};
+window.claude?.hot?.snapshot?.(() => S ? {save:JSON.parse(JSON.stringify(S)), playing} : {});
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>
