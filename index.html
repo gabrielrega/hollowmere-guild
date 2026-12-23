@@ -184,7 +184,7 @@ body.titling #hud,body.titling #toasts{opacity:0;visibility:hidden}
 [hidden]{display:none!important}
 .hud-day{pointer-events:auto}
 .gold,.rep{height:34px}
-@media (max-width:480px){.day{font-size:21px}.hud-right{gap:6px}.hud-in{gap:6px}.rep-stars svg{width:11px;height:11px}.rep{padding-inline:7px}}
+@media (max-width:480px){.day{font-size:21px}.hud-right{gap:6px}.hud-in{gap:6px}.rep-stars svg:not(:first-child){display:none}.rep{padding-inline:7px}}
 @media (min-width:1000px){.hud-in{max-width:none}}
 #main{display:flex;flex-direction:column;height:56%;padding-top:0;padding-bottom:0}
 #main .sheet-in{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;width:100%}
@@ -250,6 +250,7 @@ summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--brass);min-hei
 .h .st.tired{color:var(--brass)}.h .st.hurt,.h .st.lost{color:var(--rose)}.h .st.away{color:var(--muted)}
 .h .btn,.ucard .btn,.mrow .btn{min-height:44px;font-size:14px;padding:0 12px}
 .ucard .chip{justify-self:end}
+.lv{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.lv i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--brass-deep)}.lv i.on{background:var(--brass);border-color:var(--brass)}
 .wall{font-family:var(--f-display);color:var(--muted);font-size:17px;margin:6px 0 0}
 .glass{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .glass .btn{min-height:44px;padding:0;font-size:14px}
@@ -386,23 +387,23 @@ const ITEM_FOR = {potion:'fever', elixir:'hex', shield:'bandit', sword:'brute', 
 
 /* Every peril is answered by two peoples and by one item from the shop. */
 const PERILS = {
-  beast:{name:'Wild beasts', ok:['{h} reads the tracks and leads us wide of the pack.','{h} stares the old wolf down. It leaves first.'], no:['The pack found our camp. Nobody slept, and not everybody ran fast enough.']},
-  bandit:{name:'Bandits', ok:['{h} has a word with the highwaymen. A short one.','An ambush at the ford. {h} had seen it from the ridge.'], no:['Bandits at the ford took half our food and most of our pride.']},
-  brute:{name:'Ogres', ok:['{h} goes for the knees. The ogre goes for the ground.','Two ogres on the bridge. {h} makes it one, then none.'], no:['An ogre threw our mule at us. We miss the mule.']},
-  dead:{name:'Restless dead', ok:['{h} says the old words and the bones lie down again.','The dead rise at midnight. {h} is awake and waiting.'], no:['The dead do not tire. We do.']},
-  hex:{name:'Hexes', ok:['{h} unpicks the hex like a bad seam.','A cursed threshold. {h} finds the thread and pulls.'], no:['Someone stepped over a chalk line. We have all been speaking backwards since noon.']},
-  trap:{name:'Old traps', ok:['{h} hums, pokes the floor twice, and the darts miss everyone.','{h} finds the wire before the wire finds us.'], no:['The floor was a lid. We found out together.']},
-  dark:{name:'The deep dark', ok:['No light holds down here. {h} walks on as if it were noon.','{h} counts the turnings, and counts them back.'], no:['The lamps went out one by one. We walked in circles for hours.']},
-  fever:{name:'Marsh fever', ok:['{h} brews something foul. By morning everyone can stand.','{h} knows which water not to drink.'], no:['Fever in the camp. We carried two, then three.']},
+  beast:{name:'Wild beasts', ok:['{h} reads the tracks and leads us wide of the pack.','{h} stares the old wolf down. It leaves first.','A boar the size of a cart. {h} knew which tree to climb.','{h} threw it the ham. We miss the ham, but not as much as we would miss a leg.'], no:['The pack found our camp. Nobody slept, and not everybody ran fast enough.','Something large sat on the tent. We were in the tent.','We were told it was more afraid of us. It was not.']},
+  bandit:{name:'Bandits', ok:['{h} has a word with the highwaymen. A short one.','An ambush at the ford. {h} had seen it from the ridge.','{h} recognised their captain and asked after his mother. They let us by.','Six of them, badly hidden. {h} counted them out loud until they went home.'], no:['Bandits at the ford took half our food and most of our pride.','They asked for our purses very politely. There were nineteen of them.','A fallen tree across the road. It had not fallen by itself.']},
+  brute:{name:'Ogres', ok:['{h} goes for the knees. The ogre goes for the ground.','Two ogres on the bridge. {h} makes it one, then none.','{h} got it to argue with its own echo and we walked round.','It swung. {h} was no longer there. The wall was.'], no:['An ogre threw our mule at us. We miss the mule.','It was not a hill. It got up.','The ogre wanted to wrestle. The ogre always wins at wrestling.']},
+  dead:{name:'Restless dead', ok:['{h} says the old words and the bones lie down again.','The dead rise at midnight. {h} is awake and waiting.','They only wanted someone to read out their names. {h} read until dawn.','{h} closed the lid and sat on it.'], no:['The dead do not tire. We do.','They followed us for miles, asking what year it was.','A cold hand took the lantern. Then it took the other lantern.']},
+  hex:{name:'Hexes', ok:['{h} unpicks the hex like a bad seam.','A cursed threshold. {h} finds the thread and pulls.','{h} turned the mirror to the wall before it finished the sentence.','The door asked for a true name. {h} gave it a false one, very convincingly.'], no:['Someone stepped over a chalk line. We have all been speaking backwards since noon.','For two hours one of us was a goose. We are not saying who.','The hex was in the soup.']},
+  trap:{name:'Old traps', ok:['{h} hums, pokes the floor twice, and the darts miss everyone.','{h} finds the wire before the wire finds us.','{h} walked on the grout, never the tiles. So did we.','A very fine lock with a very fine needle in it. {h} kept the needle.'], no:['The floor was a lid. We found out together.','The statue was not only a statue.','We pulled the lever. In fairness, it was that sort of lever.']},
+  dark:{name:'The deep dark', ok:['No light holds down here. {h} walks on as if it were noon.','{h} counts the turnings, and counts them back.','{h} follows the draught and brings us out where the air is.','We tied ourselves to {h} and did as we were told.'], no:['The lamps went out one by one. We walked in circles for hours.','We shook hands with someone in the dark. We have counted since. It was nobody.','The map was right. We were holding it upside down.']},
+  fever:{name:'Marsh fever', ok:['{h} brews something foul. By morning everyone can stand.','{h} knows which water not to drink.','{h} burned the blankets in time. It was a cold night, but only cold.','{h} smelled it on the wind and took us round by the high field.'], no:['Fever in the camp. We carried two, then three.','We all saw the same dancing cow. That was the good part.','Three days\u2019 march in our heads. We had not left the tent.']},
 };
 const ARCH = {
-  knight:{label:'Knight', plural:'Knights', names:['Ser Aldric','Dame Brisa','Ser Oswin','Dame Ilka','Ser Tobin'], good:['bandit','brute'], body:0x8a96a0, trim:0x7a2632, skin:0xe8b996, hat:'helm'},
-  mage:{label:'Mage', plural:'Mages', names:['Velloran','Ysolde','Old Marrow','Quill','Sabeth'], good:['hex','dead'], body:0x4b3a78, trim:0xd8b25a, skin:0xf0cfa8, hat:'cone'},
-  ranger:{label:'Ranger', plural:'Rangers', names:['Fenn','Kesh','Lark','Rowan','Wil Ashby'], good:['beast','trap'], body:0x456a3e, trim:0x7a5432, skin:0xc99a72, hat:'hood'},
-  farmer:{label:'Farmer', plural:'Farmers', names:['Goodwife Nell','Tam','Petra','Hob','Old Bess'], good:['fever','beast'], body:0x9a7b4f, trim:0x5b4a33, skin:0xe2a982, hat:'straw'},
-  noble:{label:'Noble', plural:'Nobles', names:['Lady Corvane','Lord Pim','Lady Wisteria'], good:['bandit','dead'], body:0x7a2236, trim:0xe0b25a, skin:0xf3d6bd, hat:'crown', cost:1.5},
-  dwarf:{label:'Dwarf', plural:'Dwarves', names:['Brann','Hilda Stonebrow','Durgo','Magda Flint'], good:['dark','brute'], body:0x6b4a2e, trim:0x8d99a3, skin:0xd99b7a, hat:'dwarf', scale:0.82},
-  goblin:{label:'Goblin', plural:'Goblins', names:['Snikt','Grizzle','Mother Nib','Pock'], good:['trap','dark'], body:0x5a4a3a, trim:0x9b3b2f, skin:0x7fae4a, hat:'goblin', scale:0.72, cost:0.8},
+  knight:{label:'Knight', plural:'Knights', names:['Ser Aldric','Dame Brisa','Ser Oswin','Dame Ilka','Ser Tobin','Dame Orla','Ser Wick','Dame Hesper'], good:['bandit','brute'], body:0x8a96a0, trim:0x7a2632, skin:0xe8b996, hat:'helm'},
+  mage:{label:'Mage', plural:'Mages', names:['Velloran','Ysolde','Old Marrow','Quill','Sabeth','Tansy Vell','Orrin Pale','Mistress Ide'], good:['hex','dead'], body:0x4b3a78, trim:0xd8b25a, skin:0xf0cfa8, hat:'cone'},
+  ranger:{label:'Ranger', plural:'Rangers', names:['Fenn','Kesh','Lark','Rowan','Wil Ashby','Sorrel','Jory','Hazel Tarn'], good:['beast','trap'], body:0x456a3e, trim:0x7a5432, skin:0xc99a72, hat:'hood'},
+  farmer:{label:'Farmer', plural:'Farmers', names:['Goodwife Nell','Tam','Petra','Hob','Old Bess','Wat','Marjoram Pye','Young Clem'], good:['fever','beast'], body:0x9a7b4f, trim:0x5b4a33, skin:0xe2a982, hat:'straw'},
+  noble:{label:'Noble', plural:'Nobles', names:['Lady Corvane','Lord Pim','Lady Wisteria','Lord Averil','The Dowager Finch','Lady Isaura'], good:['bandit','dead'], body:0x7a2236, trim:0xe0b25a, skin:0xf3d6bd, hat:'crown', cost:1.5},
+  dwarf:{label:'Dwarf', plural:'Dwarves', names:['Brann','Hilda Stonebrow','Durgo','Magda Flint','Torvi','Old Gann','Brea Coalhand'], good:['dark','brute'], body:0x6b4a2e, trim:0x8d99a3, skin:0xd99b7a, hat:'dwarf', scale:0.82},
+  goblin:{label:'Goblin', plural:'Goblins', names:['Snikt','Grizzle','Mother Nib','Pock','Mudge','Little Ratch','Uncle Spoon'], good:['trap','dark'], body:0x5a4a3a, trim:0x9b3b2f, skin:0x7fae4a, hat:'goblin', scale:0.72, cost:0.8},
 };
 /* The customer moods of Curios, now as temperaments. The leader's temperament answers a raven you leave unread. */
 const MOODS = {
@@ -413,47 +414,85 @@ const MOODS = {
 };
 const PLACES = {
   town:{name:'Hollowmere', road:['Mud to the ankles and a dog that will not stop following us.']},
-  greywood:{name:'Greywood', road:['The Greywood is quiet. Too many mushrooms, not enough birds.','We passed three waymarks. Two of them pointed at each other.']},
-  ashpeaks:{name:'Ashpeaks', road:['Snow by noon, ash by dusk. The view would be fine if we could see it.','The mountain grumbles at night. So does the party.']},
-  lowlands:{name:'Lowland farms', road:['A farmer gave us eggs and a long list of complaints.','Flat, wet and full of cows with opinions.']},
-  coast:{name:'Saltreach', road:['Gulls stole the bread. We are at war with the gulls.','The tide has the road. We wait for it to give it back.']},
-  larkspur:{name:'Larkspur', road:['Larkspur has rebuilt the smithy and doubled the prices.','We slept in a hayloft. It was occupied, but we came to terms.']},
-  collegium:{name:'Old Collegium', road:['Every door here asks a riddle. Even the privy.','The library is still lit. No one has worked here for ninety years.']},
-  barrow:{name:'Barrowdeep', road:['The wind comes up out of the ground here.','Someone has left fresh candles on the stairs.']},
+  greywood:{name:'Greywood', road:['The Greywood is quiet. Too many mushrooms, not enough birds.','We passed three waymarks. Two of them pointed at each other.','Charcoal smoke all morning, and not a burner to be seen.','Someone has hung spoons in the trees. They ring when we talk.','We camped by a pond that reflected a different sky.']},
+  ashpeaks:{name:'Ashpeaks', road:['Snow by noon, ash by dusk. The view would be fine if we could see it.','The mountain grumbles at night. So does the party.','The goats up here have opinions and good aim.','We shared a hut with a hermit. He asked us to be quieter.','Warm stones underfoot. Nobody wants to say why.']},
+  lowlands:{name:'Lowland farms', road:['A farmer gave us eggs and a long list of complaints.','Flat, wet and full of cows with opinions.','Every scarecrow on this road has the same coat. It is a good coat.','We mended a gate and were paid in turnips. We have many turnips.','They are cutting the barley early this year and will not say why.']},
+  coast:{name:'Saltreach', road:['Gulls stole the bread. We are at war with the gulls.','The tide has the road. We wait for it to give it back.','The lighthouse keeper waved. The lighthouse has not had a keeper since spring.','Everything we own is now slightly salted.','A fishwife read our palms and gave us our money back.']},
+  larkspur:{name:'Larkspur', road:['Larkspur has rebuilt the smithy and doubled the prices.','We slept in a hayloft. It was occupied, but we came to terms.','It is market day. It is always market day. We are down four coins and up one hat.','The Duke\u2019s men are counting carts. We were counted twice.','Someone here is singing about us. The tune is better than the facts.']},
+  collegium:{name:'Old Collegium', road:['Every door here asks a riddle. Even the privy.','The library is still lit. No one has worked here for ninety years.','A staircase let us up and will not let us down. We are negotiating.','We were marked absent.','The portraits moved up to make room. We did not like that.']},
+  barrow:{name:'Barrowdeep', road:['The wind comes up out of the ground here.','Someone has left fresh candles on the stairs.','We stopped to eat. So did the footsteps behind us.','There are shelves cut in the rock. Every one has been dusted.','It is warmer the lower we go. It smells faintly of soap.']},
 };
 const JOBS = [
   ['greywood','Wolves on the charcoal road','The burners will not light their pits until something is done.','beast'],
   ['greywood','The lost beekeeper','He followed a swarm in and the swarm came back alone.','trap','beast'],
   ['greywood','A witch owes rent','The landlord would like it collected, politely, by someone else.','hex'],
   ['greywood','Bowyers held to ransom','The southern bowyers undercut the wrong people.','bandit','trap'],
+  ['greywood','The stag with a lantern','It leads travellers off the path. Some of them have written to say thank you.','hex','dark'],
+  ['greywood','Mushroom season','The good ones grow where the bad things sleep.','fever','brute'],
+  ['greywood','The hanging tree is empty','It was not empty yesterday.','dead'],
   ['ashpeaks','Dragon, possibly','Something large was seen over the Ashpeaks. Confirm it. Do not wake it.','brute','beast'],
   ['ashpeaks','The moonstone vein','A shaft broke into something older. The dwarves want it looked at.','dark','brute'],
   ['ashpeaks','Toll at Hollin Bridge','A family of ogres has gone into the toll business.','brute'],
   ['ashpeaks','Lamps for the high pass','Refill nine lamps. Come back before the tenth lights itself.','dark'],
+  ['ashpeaks','A bell for the shrine','It weighs as much as a horse and rings when it is cross.','brute','trap'],
+  ['ashpeaks','The avalanche clerk','He counts avalanches for the Duke. He has stopped sending numbers.','beast','dark'],
+  ['ashpeaks','Hot spring, cold feet','Bathers go in. Fewer bathers come out.','fever'],
   ['lowlands','Fever at Hob\u2019s Mill','Take medicine in, bring news out.','fever'],
   ['lowlands','What digs at night','Every morning another field has a hole in it. The holes are very tidy.','trap','dead'],
   ['lowlands','Escort the prize bull','He is called Duchess. Do not mention it.','beast','bandit'],
+  ['lowlands','The scarecrow union','They have come down off their poles and drawn up a list.','hex'],
+  ['lowlands','Tithe barn, after dark','Grain goes missing by the sack. The rats are being blamed, and resent it.','bandit'],
+  ['lowlands','The well at Nether Pye','It has started answering.','dark','hex'],
+  ['lowlands','Geese','You will see when you get there.','beast'],
   ['coast','Wreck of the Patient Anne','She came ashore with her lamps lit and nobody aboard.','dead','bandit'],
   ['coast','Smugglers\u2019 stair','Cheap swords are flooding the market from somewhere under the cliff.','bandit','dark'],
   ['coast','The drowned bell','It rings at low tide. Find out who for.','dead','fever'],
+  ['coast','Salt for the winter','The salt pans are guarded by something that likes salt.','brute'],
+  ['coast','The keeper\u2019s last entry','The lighthouse log stops in the middle of a word.','hex','dead'],
+  ['coast','Oysters for the Duke','Forty dozen, alive, by Friday. The bay disagrees.','fever','beast'],
   ['larkspur','Smithy ghost','The new smithy hammers all night. The smith is asleep.','dead'],
   ['larkspur','A noble wedding','Guard the gifts, the groom, and the cake, in that order.','bandit','hex'],
   ['larkspur','Levy riders','The Duke\u2019s recruiters need an escort home. The village need them gone.','bandit','brute'],
+  ['larkspur','The honest lockpick','She opened her own shop. Now nobody can.','trap'],
+  ['larkspur','Fair week','Someone must referee the ogre wrestling.','brute','bandit'],
+  ['larkspur','The mayor\u2019s other cellar','He would like it searched. He would like not to be asked why.','trap','fever'],
   ['collegium','Overdue books','Eleven volumes, ninety years late. Two of them bite.','hex','trap'],
   ['collegium','Exam week','Someone has let the practical paper out of its cage.','hex','beast'],
   ['collegium','The sealed kitchen','Something in there is still cooking.','fever','hex'],
+  ['collegium','Lost property','Room nine. It has been collecting since before the building.','dark','trap'],
+  ['collegium','The night porter','He died in the spring. He is still very strict about the gate.','dead'],
 ];
-/* The long story: five descents into the Barrowdeep, each longer than the last. */
+/* Offered once the guild has a name: 2.5 stars of renown and up. */
+const GRAND_JOBS = [
+  ['greywood','The tree that signs treaties','Three kings swore on it. It has begun to change the wording.','hex','bandit','beast'],
+  ['greywood','Moot of the wolf mothers','They meet every nine years and want a witness who can keep still.','beast','dead','dark'],
+  ['ashpeaks','Dragon, certainly','It is awake. It has asked for someone who can read.','brute','hex','dark'],
+  ['ashpeaks','The under-mountain mail','No letter has come up from the deep halls since autumn.','dark','brute','trap'],
+  ['lowlands','The year without a harvest','The fields are full. Nobody who walks in walks out with a sickle.','dead','fever','hex'],
+  ['lowlands','A siege of one farm','Two hundred men, one farmhouse, and Goodwife Pye is winning.','bandit','brute','trap'],
+  ['coast','The Patient Anne sails again','She left harbour on Tuesday with her lamps lit. Bring her back.','dead','bandit','dark'],
+  ['coast','What the tide keeps','Once a year the sea goes out to the old town. It does not stay out long.','dead','fever','trap'],
+  ['larkspur','The Duke is missing','He went out for a walk. This must not be known. It is known.','bandit','hex','beast'],
+  ['larkspur','A duel of two thousand','Both armies have agreed to settle it properly, if somebody holds the coats.','brute','bandit','fever'],
+  ['collegium','The final examination','One candidate has been sitting it for ninety years. He has raised his hand.','hex','dead','trap'],
+  ['collegium','The wing that was not built','It appears on no plan. It has windows on the inside.','dark','hex','trap'],
+];
+/* The long story: ten descents into the Barrowdeep, each longer than the last. */
 const DEEP = [
   {title:'The First Stair', text:'Shepherds hear singing under the barrows. Someone has been down there lately, with good boots.', str:7, dur:60*MIN, rep:0.4, perils:['dark','dead'], find:'On the landing, in chalk, in a neat shopkeeper\u2019s hand: \u201cMind the ninth step. W.\u201d'},
-  {title:'The Hall of Doors', text:'Forty doors, and the chalk marks stop at the third.', str:12, dur:3*HOUR, rep:1, perils:['trap','hex','dark'], find:'A price tag tied to a door handle: \u201cNot for sale. Not at any price. W.\u201d'},
-  {title:'The Sunken Market', text:'There are stalls down there. The stock is dusted.', str:18, dur:6*HOUR, rep:1.8, perils:['dead','bandit','fever'], find:'A ledger, open at last week. Aunt Wren has been buying, and somebody down here has been selling.'},
-  {title:'The King\u2019s Counter', text:'The barrow king is said to bargain. Nobody has said he loses.', str:25, dur:9*HOUR, rep:2.8, perils:['brute','hex','dead'], find:'Two cups on the counter, one still warm. The king\u2019s crown is in the pawn drawer, ticketed.'},
-  {title:'The Last Door', text:'Aunt Wren went through it. The debt she left you was never to the Merchants\u2019 Guild.', str:33, dur:14*HOUR, rep:4, perils:['dark','brute','trap','dead'], find:'She is sitting on a crate of candles with her boots off. \u201cYou took your time,\u201d says Aunt Wren. \u201cWho is minding my shop?\u201d'},
+  {title:'The Candle Gallery', text:'A thousand candles, and somebody is trimming the wicks.', str:10, dur:2*HOUR, rep:0.8, perils:['hex','dark'], find:'The candles are stamped with a maker\u2019s mark. It is the same mark as the box behind the counter at Hollowmere Curios.'},
+  {title:'The Hall of Doors', text:'Forty doors, and the chalk marks stop at the third.', str:14, dur:3*HOUR, rep:1.2, perils:['trap','hex','dark'], find:'A price tag tied to a door handle: \u201cNot for sale. Not at any price. W.\u201d'},
+  {title:'The Weeping Cistern', text:'The water rises when anyone tells a lie. Choose who does the talking.', str:18, dur:4*HOUR, rep:1.7, perils:['fever','beast','dark'], find:'A little boat, tied with a shop-parcel knot. Under the seat, a flask of tea and one spare cup.'},
+  {title:'The Sunken Market', text:'There are stalls down there. The stock is dusted.', str:23, dur:6*HOUR, rep:2.2, perils:['dead','bandit','fever'], find:'A ledger, open at last week. Aunt Wren has been buying, and somebody down here has been selling.'},
+  {title:'The Unpaid Dead', text:'They stand in a queue nine hundred years long. They think you are the paymaster.', str:28, dur:7*HOUR, rep:2.7, perils:['dead','hex','brute'], find:'At the head of the queue, a stool and a tin of farthings. She has been paying them, one by one, in her own coin.'},
+  {title:'The Wax Road', text:'It runs straight down, and it is still soft in places.', str:34, dur:8*HOUR, rep:3.2, perils:['trap','dark','beast'], find:'Footprints in the wax. One set of good boots going down. Beside them, all the way, a pair of iron shoes.'},
+  {title:'The King\u2019s Counter', text:'The barrow king is said to bargain. Nobody has said he loses.', str:40, dur:10*HOUR, rep:3.7, perils:['brute','hex','dead'], find:'Two cups on the counter, one still warm. The king\u2019s crown is in the pawn drawer, ticketed.'},
+  {title:'The Quiet Vault', text:'Everything ever lost in Hollowmere is here, on shelves, in order. Something keeps it so.', str:47, dur:12*HOUR, rep:4.2, perils:['trap','brute','fever','hex'], find:'A shelf with your own name on it. It is empty. Under it, in chalk: \u201cGood. Keep it that way. W.\u201d'},
+  {title:'The Last Door', text:'Aunt Wren went through it. The debt she left you was never to the Merchants\u2019 Guild.', str:54, dur:14*HOUR, rep:4.6, perils:['dark','brute','trap','dead'], find:'She is sitting on a crate of candles with her boots off. \u201cYou took your time,\u201d says Aunt Wren. \u201cWho is minding my shop?\u201d'},
 ];
 /* Ravens. Each option: label, hint, moods that favour it, effects, and what the party writes afterwards. */
 const RAVENS = [
-  {text:'There is a shortcut through a ravine. The locals say never at dusk. It is dusk.', a:{l:'Take the ravine', s:'Home sooner, worse odds', m:['eager','proud'], time:.75, odds:-.08, t:'We took the ravine. It took a hat.'}, b:{l:'Keep to the road', s:'Slower, better odds', m:['steady','tight'], time:1.1, odds:.06, t:'We kept to the road, and the road kept to us.'}},
+  {up:1, text:'There is a shortcut through a ravine. The locals say never at dusk. It is dusk.', a:{l:'Take the ravine', s:'Home sooner, worse odds', m:['eager','proud'], time:.75, odds:-.08, t:'We took the ravine. It took a hat.'}, b:{l:'Keep to the road', s:'Slower, better odds', m:['steady','tight'], time:1.1, odds:.06, t:'We kept to the road, and the road kept to us.'}},
   {text:'A pedlar on the road has been robbed and hurt. She asks us to see her home.', a:{l:'See her home', s:'Takes longer, more renown', m:['steady','proud'], time:1.15, rep:.08, t:'We saw her home. She told everyone she met.'}, b:{l:'Leave her food and go on', s:'Better odds', m:['eager','tight'], odds:.05, t:'We left her bread and a blanket and went on.'}},
   {text:'We found a sealed chest. It is ticking.', a:{l:'Open it', s:'Extra loot, someone may be hurt', m:['eager','tight'], item:1, hurt:.4, t:'We opened it. It was worth it, mostly.'}, b:{l:'Bury it and walk away', s:'Better odds', m:['steady','proud'], odds:.06, t:'We buried it. It ticked for an hour, then stopped.'}},
   {text:'A rival company is after the same job. Their captain offers to split it.', a:{l:'Split it', s:'70% of the pay, much better odds', m:['steady','tight'], gold:.7, odds:.16, t:'We split it. Their cook is excellent.'}, b:{l:'Race them', s:'A quarter more pay, worse odds', m:['eager','proud'], gold:1.25, odds:-.08, t:'We raced them. Nobody is speaking to anybody.'}},
@@ -461,24 +500,45 @@ const RAVENS = [
   {text:'We are tired and there is an inn. There is also a full moon and some hours of good light.', a:{l:'Sleep at the inn', s:'Takes longer, better odds', m:['steady','proud'], time:1.15, odds:.1, t:'We slept at the inn. Clean sheets. Morale is a disgrace.'}, b:{l:'March by moonlight', s:'Home sooner, worse odds', m:['eager','tight'], time:.85, odds:-.05, t:'We marched by moonlight and sang to stay awake.'}},
   {text:'A goblin market is camped here for one night. They will take coin or a favour.', a:{l:'Trade them a favour', s:'Bring back an item, takes longer', m:['tight','eager'], item:1, time:1.12, t:'We moved a very large pot for them. They paid in goods.'}, b:{l:'Pass by', s:'Better odds', m:['steady','proud'], odds:.05, t:'We passed by. Someone waved. We waved back.'}},
   {text:'The one we were sent to stop says he is innocent. He is rather convincing.', a:{l:'Hear him out', s:'80% of the pay, more renown', m:['steady','proud'], gold:.8, rep:.1, odds:.05, t:'We heard him out. He was telling the truth, more or less.'}, b:{l:'A contract is a contract', s:'A sixth more pay', m:['tight','eager'], gold:1.16, t:'A contract is a contract. It was a long walk back.'}},
+  {text:'The bridge is out. The ferryman wants a song or a fee, and he is particular about the song.', a:{l:'Sing', s:'Home sooner, worse odds', m:['proud','eager'], time:.88, odds:-.04, t:'We sang. He took us over to make it stop.'}, b:{l:'Pay him', s:'Slightly less pay, better odds', m:['steady','tight'], gold:.92, odds:.06, t:'We paid. He sang instead. It was worse.'}},
+  {text:'A child has followed us from the last village with a wooden sword. She says she is the captain now.', a:{l:'Walk her home', s:'Takes longer, more renown', m:['steady','proud'], time:1.12, rep:.07, t:'We walked our captain home. She has given us our orders.'}, b:{l:'Send her back with the carter', s:'Better odds', m:['eager','tight'], odds:.04, t:'The carter took her back. She saluted. We saluted.'}},
+  {text:'We have been offered a horse at half price. It is a very good horse. It will not cross running water.', a:{l:'Buy the horse', s:'Home much sooner, worse odds', m:['eager','tight'], time:.7, odds:-.09, t:'We bought the horse. We have learned a great deal about streams.'}, b:{l:'Leave the horse', s:'Better odds', m:['steady','proud'], odds:.05, t:'We left the horse. It watched us all the way to the river.'}},
+  {text:'Two villages both say they hired us. Both have paid the deposit.', a:{l:'Do both jobs', s:'Takes much longer, half as much pay again', m:['tight','proud'], time:1.3, gold:1.5, odds:-.04, t:'We did both. They are the same job, seen from two sides.'}, b:{l:'Give one deposit back', s:'More renown', m:['steady','eager'], rep:.07, t:'We gave one back. They were so surprised that they gave us lunch.'}},
+  {text:'One of us has a fever and says it is nothing. It is a very loud nothing.', a:{l:'Stop and rest', s:'Takes longer, better odds', m:['steady','tight'], time:1.18, odds:.1, t:'We stopped. The patient complained for a day and a half and is well.'}, b:{l:'Press on', s:'Home sooner, someone may be hurt', m:['eager','proud'], time:.9, hurt:.45, t:'We pressed on. The nothing got louder.'}},
+  {text:'We have caught a thief in the camp. He is about twelve and has already eaten the evidence.', a:{l:'Feed him properly', s:'More renown', m:['steady','eager'], rep:.06, t:'He ate for three and told us which road was watched.'}, b:{l:'Put him to work', s:'Better odds', m:['tight','proud'], odds:.07, t:'He carries the lamp now. He has not stolen it yet.'}},
+  {text:'An old soldier at the crossroads will sell us the enemy\u2019s plans. He was, he says, the enemy.', a:{l:'Buy the plans', s:'Less pay, much better odds', m:['steady','tight'], gold:.8, odds:.14, t:'The plans were good. The spelling was not.'}, b:{l:'We do not need them', s:'More renown, worse odds', m:['proud','eager'], rep:.09, odds:-.06, t:'We did not need them. We did, a bit.'}},
+  {text:'There is a storm coming in. We could shelter in the chapel. The chapel has no roof, and it is locked from the inside.', a:{l:'Knock', s:'Bring back an item, someone may be hurt', m:['eager','proud'], item:1, hurt:.35, t:'We knocked. We were let in. We do not want to talk about by whom.'}, b:{l:'Sit it out in a ditch', s:'Takes longer, better odds', m:['steady','tight'], time:1.12, odds:.06, t:'It was a good ditch, as ditches go.'}},
+  {text:'The client has written. He would like us to bring back the head. We were not told there would be a head.', a:{l:'Ask for more money', s:'A quarter more pay, less renown', m:['tight','eager'], gold:1.25, rep:-.03, t:'He agreed to more money. We are now hoping to find a head.'}, b:{l:'Bring back a drawing', s:'More renown', m:['steady','proud'], rep:.07, t:'The drawing is quite good. It has captured the eyes.'}},
+  {text:'We won a mule at cards. Its owner is weeping. So is the mule.', a:{l:'Give the mule back', s:'More renown', m:['steady','proud'], rep:.06, t:'We gave it back. The mule was not consulted.'}, b:{l:'Keep the mule', s:'Home sooner', m:['tight','eager'], time:.85, t:'We kept the mule. It carries the bags and a grudge.'}},
+  {deep:1, text:'There is a fork in the stair. One way smells of candle wax. The other smells of bread.', a:{l:'Follow the wax', s:'Better odds, takes longer', m:['steady','proud'], odds:.08, time:1.1, t:'We followed the wax. Somebody has swept.'}, b:{l:'Follow the bread', s:'Bring back an item, worse odds', m:['eager','tight'], item:1, odds:-.06, t:'There was no bread. There was something that knew we were hungry.'}},
+  {deep:1, text:'A voice below us is reading out prices. It has just read out one of our names.', a:{l:'Ask what the price is', s:'A third more pay, someone may be hurt', m:['tight','proud'], gold:1.33, hurt:.4, t:'We asked. It was flattering, and then it was not.'}, b:{l:'Say nothing and go on', s:'Better odds', m:['steady','eager'], odds:.07, t:'We said nothing. It moved on to the next lot.'}},
+  {deep:1, text:'The dead here are polite. They have offered to carry our packs.', a:{l:'Let them', s:'Home sooner, worse odds', m:['eager','tight'], time:.78, odds:-.07, t:'They were very careful with the packs. They counted everything twice.'}, b:{l:'Decline, politely', s:'Better odds', m:['steady','proud'], odds:.07, t:'We declined. They bowed. We bowed. This took some time.'}},
+  {deep:1, text:'We have found a shop bell, on a string, in the middle of nowhere.', a:{l:'Ring it', s:'Bring back an item, someone may be hurt', m:['eager','proud'], item:1, hurt:.4, t:'We rang. We were served.'}, b:{l:'Leave it alone', s:'Better odds', m:['steady','tight'], odds:.07, t:'We left it alone. It rang anyway, once, behind us.'}},
+  {deep:1, text:'Half our lamp oil is gone. We can go on in the dark or go back for the candles we passed.', a:{l:'Go back for candles', s:'Takes longer, better odds', m:['steady','tight'], time:1.18, odds:.11, t:'We took nine candles and left a coin. The coin was gone when we looked round.'}, b:{l:'Go on in the dark', s:'Home sooner, more renown, worse odds', m:['eager','proud'], time:.88, rep:.08, odds:-.08, t:'We went on in the dark. The dark went on too.'}},
 ];
 const UPGRADES = [
-  {id:'board', name:'Bigger notice board', cost:90, dur:10*MIN, desc:'One more contract on the wall at any time.'},
-  {id:'hearth', name:'Stone hearth', cost:120, dur:20*MIN, desc:'Tired heroes rest twice as fast.'},
-  {id:'beds', name:'Third bunk', cost:160, dur:45*MIN, desc:'Room for six heroes.'},
-  {id:'map', name:'Survey maps', cost:240, dur:90*MIN, desc:'Run three expeditions at once.'},
-  {id:'infirm', name:'Infirmary cot', cost:300, dur:2*HOUR, desc:'Wounds heal twice as fast.'},
-  {id:'table', name:'Longer table', cost:520, dur:4*HOUR, desc:'Parties of four.'},
-  {id:'loft', name:'Raven loft', cost:640, dur:4*HOUR, desc:'Ravens wait for your answer until the party is nearly home.'},
-  {id:'attic', name:'Attic rooms', cost:950, dur:8*HOUR, needs:'beds', desc:'Room for eight heroes.'},
+  {id:'board', name:'Notice board', levels:[{cost:90, dur:10*MIN, desc:'Five contracts on the wall.'},{cost:900, dur:5*HOUR, desc:'Six contracts on the wall.'},{cost:4200, dur:14*HOUR, desc:'Seven contracts on the wall.'}]},
+  {id:'hearth', name:'Stone hearth', levels:[{cost:120, dur:20*MIN, desc:'Tired heroes rest twice as fast.'},{cost:1100, dur:6*HOUR, desc:'Tired heroes rest three times as fast.'},{cost:4800, dur:16*HOUR, desc:'Tired heroes rest four times as fast.'}]},
+  {id:'beds', name:'Third bunk', levels:[{cost:160, dur:45*MIN, desc:'Room for six heroes.'}]},
+  {id:'map', name:'Survey maps', levels:[{cost:240, dur:90*MIN, desc:'Run three expeditions at once.'},{cost:3600, dur:12*HOUR, desc:'Run four expeditions at once.'}]},
+  {id:'infirm', name:'Infirmary', levels:[{cost:300, dur:2*HOUR, desc:'Wounds heal twice as fast.'},{cost:1600, dur:8*HOUR, desc:'Wounds heal three times as fast.'},{cost:5500, dur:18*HOUR, desc:'Wounds heal four times as fast.'}]},
+  {id:'table', name:'Longer table', levels:[{cost:520, dur:4*HOUR, desc:'Parties of four.'},{cost:7500, dur:20*HOUR, desc:'Parties of five.'}]},
+  {id:'loft', name:'Raven loft', levels:[{cost:640, dur:4*HOUR, desc:'Ravens wait longer for your answer.'}]},
+  {id:'attic', name:'Attic rooms', needs:'beds', levels:[{cost:950, dur:8*HOUR, desc:'Room for eight heroes.'},{cost:6500, dur:18*HOUR, desc:'Room for ten heroes.'}]},
 ];
+const nextUp = u => u.levels[S.up[u.id] || 0];
+/* Heroes grow into a rank every five levels. Rank deepens what they already are: their skills and their temperament. */
+const RANKS = ['', 'Seasoned', 'Veteran', 'Storied', 'Legendary'];
+const rank = h => Math.min(4, Math.floor(h.lvl / 5));
+const moodOf = (party, mood) => party.reduce((a,h) => h.mood === mood ? Math.max(a, 1 + rank(h) * .5) : a, 0);
+function perkText(h){ const k = 1 + rank(h) * .5, n = x => Math.round(x * k * 10) / 10; return {eager:`trips take ${n(10)}% less time`, steady:`+${n(4)}% odds`, tight:`+${n(10)}% gold`, proud:`everyone learns ${n(20)}% more`}[h.mood]; }
 const TIERS = {
   short:{name:'Short', min:[2,5], str:[2,4], life:3*HOUR},
   mid:{name:'An hour or so', min:[15,50], str:[4,6], life:8*HOUR},
   long:{name:'Half a day', min:[110,240], str:[5,8], life:14*HOUR},
   night:{name:'Overnight', min:[420,520], str:[5,8], life:26*HOUR},
 };
-const SLOT_TIERS = [['short'],['short','mid'],['mid','long'],['night'],['mid','long']];
+const SLOT_TIERS = [['short'],['short','mid'],['mid','long'],['night'],['mid','long'],['short','long'],['long','night']];
 
 /* ---------------- state ----------------
    Everything is stored as timestamps, never as countdowns, so the world moves on while the page is closed. */
@@ -486,11 +546,12 @@ const KEY = 'hollowmere-guild-v1';
 let S = null, dirty = true;
 const now = () => Date.now() + ((S && S.skew) || 0);
 let uid = 0; const newId = () => Date.now().toString(36) + (uid++).toString(36);
-const need = L => Math.round(12 * Math.pow(L, 1.4));
+const NEED_A = 11, NEED_B = 1.75;
+const need = L => Math.round(NEED_A * Math.pow(L, NEED_B));
 const strength = h => h.lvl + 1;
-const cap = () => S.up.attic ? 8 : S.up.beds ? 6 : 4;
-const maxTrips = () => S.up.map ? 3 : 2;
-const maxParty = () => S.up.table ? 4 : 3;
+const cap = () => S.up.attic ? 6 + 2*S.up.attic : S.up.beds ? 6 : 4;
+const maxTrips = () => 2 + (S.up.map || 0);
+const maxParty = () => 3 + (S.up.table || 0);
 const hero = id => S.heroes.find(h => h.id === id);
 
 function makeHero(cls, lvl, name, mood){
@@ -509,17 +570,18 @@ function status(h, t){
 function payFor(str, dur){ return Math.round((9 + 1.7*str) * Math.pow(dur/MIN, 0.36)); }
 function makeQuest(slot, t){
   const tier = pick(SLOT_TIERS[slot] || ['mid']), T = TIERS[tier];
-  const seen = S.board.map(b => b.q && b.q.title);
-  const [place, title, text, ...per] = pick(JOBS.filter(j => !seen.includes(j[1])));
-  const want = tier === 'short' ? 1 : tier === 'mid' ? 2 : pick([2,3]);
+  const seen = [...S.board.map(b => b.q && b.q.title), ...S.recent];
+  const [place, title, text, ...per] = pick((S.rep >= 2.5 && (tier === 'long' || tier === 'night') && Math.random() < .55 ? GRAND_JOBS : JOBS).filter(j => !seen.includes(j[1])));
+  S.recent = [title, ...S.recent].slice(0, 9);
+  const want = tier === 'short' ? 1 : tier === 'mid' ? (S.rep >= 3 ? pick([2,3]) : 2) : S.rep >= 3 ? pick([3,3,4]) : pick([2,3]);
   const perils = per.slice(0, want);
   for(const p of shuffle(Object.keys(PERILS))) if(perils.length < want && !perils.includes(p)) perils.push(p);
-  const str = Math.round(rnd(...T.str) + S.rep * (tier === 'short' ? 1.5 : 3.4));
+  const str = Math.round(rnd(...T.str) + S.rep * (tier === 'short' ? 2 : 3) + (tier === 'short' ? 0 : S.rep * S.rep * .9));
   const dur = Math.round(rnd(...T.min)) * MIN;
   return {id:newId(), place, title, text, tier, perils, str, dur, pay:payFor(str, dur), exp:t + T.life * rnd(.7,1)};
 }
 function newState(){
-  S = {v:1, skew:0, gold:60, rep:0, heroes:[], recruits:[], recruitAt:0, board:[], trips:[], up:{}, build:null, items:{potion:1}, deep:0, rescues:[], wall:[], done:0, born:Date.now(), saved:0, lastSeen:Date.now(), tut:0, won:false};
+  S = {v:1, skew:0, gold:60, rep:0, heroes:[], recruits:[], recruitAt:0, board:[], trips:[], up:{}, build:null, items:{potion:1}, deep:0, rescues:[], wall:[], done:0, born:Date.now(), saved:0, lastSeen:Date.now(), tut:0, won:false, recent:[], heard:[], dv:2};
   S.heroes.push(makeHero('knight',1,'Dame Brisa','proud'), makeHero('ranger',1,'Fenn','eager'), makeHero('farmer',1,'Tam','steady'));
   const t = now();
   for(let i=0;i<4;i++) S.board.push({q:null, at:t});
@@ -527,7 +589,8 @@ function newState(){
   step(t);
   return S;
 }
-const repUp = d => { if(d > 0) d *= 1 - S.rep/5.6; // the better known you are, the harder it is to be better known
+const REP_K = .5, XP_K = 1;
+const repUp = d => { if(d > 0) d *= REP_K * (1 - S.rep/5.6); // the better known you are, the harder it is to be better known
   S.rep = Math.round(clamp(S.rep + d, 0, 5) * 100) / 100; };
 
 function computeOdds(q, party, packed){
@@ -536,13 +599,13 @@ function computeOdds(q, party, packed){
   for(const p of q.perils){
     const h = party.find(h => ARCH[h.cls].good.includes(p)), it = packed.find(i => ITEM_FOR[i] === p);
     cover[p] = h ? {who:h.name, hero:true} : it ? {who:ITEMS[it].name} : null;
-    o += cover[p] ? 0.05 : -0.14;
+    o += h ? 0.05 + 0.02 * Math.max(...party.filter(x => ARCH[x.cls].good.includes(p)).map(rank)) : it ? 0.05 : -0.14;
   }
-  if(party.some(h => h.mood === 'steady')) o += 0.04;
+  o += 0.04 * moodOf(party, 'steady');
   return {odds: party.length ? clamp(o, 0.04, 0.97) : 0, power, cover};
 }
-const tripDur = (q, party) => Math.round(q.dur * (party.some(h => h.mood === 'eager') ? 0.9 : 1));
-const tripPay = (q, party) => Math.round(q.pay * (1 + (party.some(h => h.mood === 'tight') ? .1 : 0) + (party.some(h => h.cls === 'noble') ? .15 : 0)));
+const tripDur = (q, party) => Math.round(q.dur * (1 - 0.1 * moodOf(party, 'eager')));
+const tripPay = (q, party) => Math.round(q.pay * (1 + .1 * moodOf(party, 'tight') + (party.some(h => h.cls === 'noble') ? .15 : 0)));
 
 /* All dice are thrown when the party leaves. What you do later (a raven's answer) shifts the target, not the dice. */
 function depart(q, ids, packed){
@@ -559,8 +622,10 @@ function depart(q, ids, packed){
   });
   const m = {id:newId(), q, party:ids, lead:lead.id, packed, start:t, end:t+dur, odds, pay:tripPay(q, party), log, wounds, roll:q.first ? .3 : Math.random(), roll2:Math.random(), rep:0, items:0, raven:null, res:null};
   if(!q.first && (dur > 6*MIN || Math.random() < .6)){
-    const r = Math.floor(Math.random()*RAVENS.length);
-    m.raven = {i:r, at:at(.44), until:at(S.up.loft ? .9 : .78), pick:null};
+    // Trips of four hours and more send two ravens, one after the other.
+    const two = dur >= 4*HOUR, bird = (a,b) => ({i:drawRaven(q), at:at(a), until:at(b), pick:null});
+    m.raven = two ? bird(.24, S.up.loft ? .55 : .46) : bird(.44, S.up.loft ? .9 : .78);
+    if(two) m.next = bird(.6, S.up.loft ? .94 : .84);
   }
   S.trips.push(m);
   const slot = S.board.find(b => b.q && b.q.id === q.id);
@@ -568,6 +633,10 @@ function depart(q, ids, packed){
   S.rescues = S.rescues.filter(r => r.id !== q.id);
   if(S.tut < 1) S.tut = 1;
   dirty = true; save(); return m;
+}
+function drawRaven(q){
+  const deep = q.deep != null, all = RAVENS.map((r,i) => i).filter(i => !!RAVENS[i].deep === deep), i = pick(all.filter(i => !S.heard.includes(i)));
+  S.heard = [i, ...S.heard].slice(0, 12).filter((x,k,a) => !RAVENS[x].deep || a.filter(y => RAVENS[y].deep).indexOf(x) < 3); return i;
 }
 function favours(m){ const r = RAVENS[m.raven.i], h = hero(m.lead); return r.a.m.includes(h ? h.mood : 'steady') ? 'a' : 'b'; }
 function answer(m, k, t, own){
@@ -580,11 +649,12 @@ function answer(m, k, t, own){
   if(o.time){ // stretch or shrink what is left of the trip, and the diary entries still to come
     const end = Math.max(t + 5000, m.end + (m.end - m.start) * (o.time - 1)), f = (end - t) / Math.max(1, m.end - t);
     for(const e of m.log) if(e.t > t) e.t = t + (e.t - t) * f;
+    if(m.next) for(const k of ['at','until']) m.next[k] = t + (m.next[k] - t) * f;
     m.end = end;
   }
   const lead = hero(m.lead);
   m.log.push({t, x:(own ? 'No word from the hall, so ' + (lead ? lead.name : 'the leader') + ' decided. ' : '') + o.t});
-  m.log.sort((a,b) => a.t - b.t); dirty = true;
+  m.log.sort((a,b) => a.t - b.t); if(m.next){ m.raven = m.next; m.next = null; } dirty = true;
 }
 function resolve(m){
   const q = m.q, ids = m.party, dur = m.end - m.start, win = m.roll < m.odds, res = {kind:'', gold:0, items:[], xp:0, rep:m.rep, hurt:[], lost:null, line:''};
@@ -598,7 +668,7 @@ function resolve(m){
   let n = m.items + (win && Math.random() < (dur > HOUR ? .8 : .22) ? 1 : 0) + (grand ? 1 : 0) + (q.deep != null && win ? 2 : 0);
   if(awful) n = 0;
   while(n-- > 0) res.items.push(pick(TYPES));
-  res.xp = Math.round((4 + Math.sqrt(dur/MIN) * .75) * (win ? 1 : .6) * (ids.some(i => hero(i).mood === 'proud') ? 1.2 : 1));
+  res.xp = Math.round(XP_K * (4 + Math.sqrt(dur/MIN) * .75) * (win ? 1 : .6) * (1 + .2 * moodOf(ids.map(hero), 'proud')));
   res.rep += win ? .035 + Math.min(.1, Math.sqrt(dur/MIN) * .004) + (grand ? .03 : 0) + (q.deep != null ? .2 : 0) : awful ? -.06 : -.01;
   if(awful && ids.length > 1 && S.heroes.filter(h => !h.lost).length > 2){
     res.lost = pick(ids.filter(i => i !== m.lead)); wounds.delete(res.lost);
@@ -610,12 +680,12 @@ function resolve(m){
     if(h){ if(win){ h.lost = 0; h.wound = m.end + HOUR; h.rest = 0; } else S.rescues.push(Object.assign({}, q, {id:newId(), exp:h.lost})); }
   }
   for(const i of ids){ const h = hero(i); h.trips++;
-    h.rest = m.end + clamp(dur*.22, 30e3, 2*HOUR) * (S.up.hearth ? .5 : 1);
-    if(wounds.has(i)){ h.wound = m.end + clamp(dur*.6, 6*MIN, 6*HOUR) * (S.up.infirm ? .5 : 1); res.hurt.push(i); }
+    h.rest = m.end + clamp(dur*.22, 30e3, 2*HOUR) / (1 + (S.up.hearth || 0));
+    if(wounds.has(i)){ h.wound = m.end + clamp(dur*.6, 6*MIN, 6*HOUR) / (1 + (S.up.infirm || 0)); res.hurt.push(i); }
   }
   res.line = q.rescue ? (win ? `${hero(q.rescue).name} was up a tree, in good spirits, and very hungry.` : 'We found the campfire, cold. We will have to go back.')
     : q.deep != null && win ? DEEP[q.deep].find
-    : pick(grand ? ['They will sing about this one. We have already started, sadly.','Better than we hoped. We were hoping quite hard.'] : win ? ['Done, and nobody can prove it was luck.','The client paid without arguing, which worries us.','Job done. Please have soup ready.'] : awful ? ['It went wrong slowly, and then all at once.'] : ['We did half of it. It was the easier half.','We came back with our lives and an invoice for the bridge.']);
+    : pick(grand ? ['They will sing about this one. We have already started, sadly.','Better than we hoped. We were hoping quite hard.','The client wept. Good weeping, we think.','They have named a goat after us.','Nobody back home will believe this, so please pretend to.'] : win ? ['Done, and nobody can prove it was luck.','The client paid without arguing, which worries us.','Job done. Please have soup ready.','It is finished. So are our boots.','We did what was asked, and one or two things that were not.','All sorted. Do not ask about the barn.','A good day’s work. It took rather more than a day.','We are told the screaming was normal.'] : awful ? ['It went wrong slowly, and then all at once.','There was a plan. We would like to apologise to the plan.','We ran. It is the only part we did well.'] : ['We did half of it. It was the easier half.','We came back with our lives and an invoice for the bridge.','The client has asked us not to call it finished.','We would have managed it, with more people, or fewer ogres, or a different week.','Not our best. Not our worst. Please do not ask about our worst.']);
   m.log.push({t:m.end, x:res.line, k: win ? 'good' : 'bad'}); m.res = res; dirty = true;
 }
 function claim(m){
@@ -631,13 +701,13 @@ function claim(m){
 function step(t){
   let changed = false;
   for(const m of S.trips){ if(m.res) continue;
-    if(m.raven && !m.raven.pick){
+    for(let k = 0; k < 2 && m.raven && !m.raven.pick; k++){
       if(t >= m.raven.until){ answer(m, favours(m), m.raven.until, true); changed = true; }
       else if(t >= m.raven.at && !m.raven.seen){ m.raven.seen = 1; changed = true; emit('raven', m); }
     }
     if(t >= m.end){ resolve(m); changed = true; emit('home', m); }
   }
-  const n = S.up.board ? 5 : 4;
+  const n = 4 + (S.up.board || 0);
   while(S.board.length < n) S.board.push({q:null, at:t});
   S.board.forEach((b,i) => { if(b.q && t >= b.q.exp){ b.q = null; b.at = t; } if(!b.q && t >= b.at){ b.q = makeQuest(i, t); changed = true; } });
   if(t >= S.recruitAt){
@@ -647,7 +717,7 @@ function step(t){
     S.recruits.push(makeHero(pick(keys.filter(k => k !== first)), 1 + Math.floor(Math.random() * (1 + S.rep))));
     S.recruitAt = t + 4*HOUR; changed = true;
   }
-  if(S.build && t >= S.build.end){ S.up[S.build.id] = 1; const u = UPGRADES.find(u => u.id === S.build.id); S.build = null; changed = true; emit('built', u); }
+  if(S.build && t >= S.build.end){ S.up[S.build.id] = (S.up[S.build.id] || 0) + 1; const u = UPGRADES.find(u => u.id === S.build.id); S.build = null; changed = true; emit('built', u); }
   const searching = id => S.trips.some(m => !m.res && m.q.rescue === id);
   for(const h of S.heroes.slice()) if(h.lost && t >= h.lost && !searching(h.id)){ S.heroes = S.heroes.filter(x => x !== h); S.rescues = S.rescues.filter(r => r.rescue !== h.id); S.wall.push(h.name); changed = true; emit('gone', h); }
   if(changed){ dirty = true; save(); }
@@ -669,7 +739,13 @@ async function pushCloud(){
   try{ await cloud.set({json:JSON.stringify(S), saved:stamp}); }catch(e){}
   cloudBusy = false; if(S.saved > stamp && !cloudT) cloudT = setTimeout(pushCloud, 4000);
 }
-const valid = s => s && s.v === 1 && Array.isArray(s.heroes) && Array.isArray(s.trips) ? s : null;
+const valid = s => s && s.v === 1 && Array.isArray(s.heroes) && Array.isArray(s.trips) ? migrate(s) : null;
+/* Saves from the first prototype had five descents; put each on the stair it now stands for. */
+function migrate(s){
+  if(!s) return s; if(!s.recent) s.recent = []; if(!s.heard) s.heard = [];
+  if(!s.dv){ s.dv = 2; s.deep = [0,1,3,5,8,10][s.deep] || 0; for(const m of s.trips) if(m.q.deep != null){ m.q.deep = [0,2,4,7,9][m.q.deep]; } }
+  return s;
+}
 function loadSave(){ try{ return valid(JSON.parse(localStorage.getItem(KEY))); }catch(e){ return null; } }
 async function pullCloud(){
   const snap = await cloud.get(); if(!snap.exists) return null;
@@ -1083,9 +1159,9 @@ function applyLighting(){
 /* ---------------- people in the hall ---------------- */
 const folk = new Map(), minis = new Map(); let hallReady = false;
 const CHATTER = {
-  eager:['Anything on the board?','I packed already.','Is it dawn yet?'], steady:['Soup is on.','No hurry.','Sharpen first. Then talk.'],
-  tight:['Who took my spoon?','Candles cost money.','I counted twice.'], proud:['They know my name in Larkspur.','I was the one who led.','Stand up straight.'],
-  tired:['Wake me for supper.','My boots are wet.','Five more minutes.'], hurt:['It only hurts when I laugh.','I am fine. Do not touch it.'],
+  eager:['Anything on the board?','I packed already.','Is it dawn yet?','I could go again.','Race you to the board.','What if we left now?'], steady:['Soup is on.','No hurry.','Sharpen first. Then talk.','One thing, then the next.','I mended your strap.','It will keep till morning.'],
+  tight:['Who took my spoon?','Candles cost money.','I counted twice.','That is my chair.','Who left a candle burning?','I know what that cost.'], proud:['They know my name in Larkspur.','I was the one who led.','Stand up straight.','They spelled my name right this time.','You may ask me about the ogre.','I do not snore.'],
+  tired:['Wake me for supper.','My boots are wet.','Five more minutes.','Is there more soup?','Tell them I am out.'], hurt:['It only hurts when I laugh.','I am fine. Do not touch it.','You should see the ogre.','Is that supposed to be that colour?'],
 };
 function placeFor(h, st, i){ if(st === 'hurt') return {bed:BEDS[i % ((S.up.beds?3:2)*2)]}; if(st === 'tired') return {p:HEARTH[i % HEARTH.length], face:V(-1.18,0,-3.6)}; return {p:null}; }
 function goTo(f, pts, cb){ f.path = pts.map(p => p.clone()); f.cb = cb || null; if(f.lying){ f.lying = false; f.c.g.rotation.x = 0; f.c.g.position.y = 0; f.c.g.position.z = -1.5; } }
@@ -1204,8 +1280,8 @@ const VIEWS = {
   },
   road(){
     const t = now(); if(!S.trips.length) return `<div class="row-h"><h3>On the road</h3></div><div class="empty">Nobody is out. The road is quiet and so is the till.</div><button class="btn secondary wide" style="margin-top:10px" data-tab="quests">See the contracts</button>`;
-    const rank = m => m.res ? 0 : waiting(m,t) ? 1 : 2;
-    return `<div class="row-h"><h3>On the road</h3></div>` + S.trips.slice().sort((a,b) => rank(a)-rank(b) || a.end-b.end).map(m => {
+    const order = m => m.res ? 0 : waiting(m,t) ? 1 : 2;
+    return `<div class="row-h"><h3>On the road</h3></div>` + S.trips.slice().sort((a,b) => order(a)-order(b) || a.end-b.end).map(m => {
       const w = waiting(m,t), faces = `<div class="faces">${m.party.map(hero).filter(Boolean).map(faceHTML).join('')}</div>`;
       if(m.res) return `<div class="trip home"><div class="trip-h">${faces}<div><b>${esc(m.q.title)}</b><span>Home since ${clockAt(m.end)}</span></div></div><button class="btn primary wide" data-home="${m.id}">Welcome them home</button></div>`;
       const seen = m.log.filter(e => e.t <= t);
@@ -1217,10 +1293,10 @@ const VIEWS = {
   heroes(){
     const t = now(), live = S.heroes.length;
     const st = h => { const s = status(h,t); return s === 'ready' ? '<span class="st">Ready</span>' : s === 'away' ? '<span class="st away">On the road</span>' : s === 'lost' ? `<span class="st lost">Missing<br>${cd(h.lost)}</span>` : s === 'hurt' ? `<span class="st hurt">Wounded<br>${cd(Math.max(h.wound,h.rest))}</span>` : `<span class="st tired">Resting<br>${cd(h.rest)}</span>`; };
-    const line = h => `${h.name === ARCH[h.cls].label ? '' : ARCH[h.cls].label}, level ${h.lvl}. ${MOODS[h.mood].label}`;
-    let o = `<div class="row-h"><h3>Heroes</h3><small>${live} of ${cap()} beds</small></div>` + S.heroes.map(h => `<div class="h">${faceHTML(h)}<div><b>${esc(h.name)}</b><small>${line(h)}</small><small>Good against ${ARCH[h.cls].good.map(p => PERILS[p].name.toLowerCase()).join(' and ')}</small><div class="bar xp" title="Experience"><i style="width:${h.xp/need(h.lvl)*100}%"></i></div></div><div>${st(h)}${status(h,t)==='hurt' && S.items.potion > 0 ? `<button class="btn secondary" style="margin-top:4px" data-heal="${h.id}">Give draught</button>` : ''}</div></div>`).join('');
+    const line = h => `${rank(h) ? RANKS[rank(h)] + ' ' + ARCH[h.cls].label.toLowerCase() : ARCH[h.cls].label}, level ${h.lvl}`, perk = h => `${MOODS[h.mood].label}: ${perkText(h)}`;
+    let o = `<div class="row-h"><h3>Heroes</h3><small>${live} of ${cap()} beds</small></div>` + S.heroes.map(h => `<div class="h">${faceHTML(h)}<div><b>${esc(h.name)}</b><small>${line(h)}</small><small>${perk(h)}</small><small>Good against ${ARCH[h.cls].good.map(p => PERILS[p].name.toLowerCase()).join(' and ')}</small><div class="bar xp" title="Experience"><i style="width:${h.xp/need(h.lvl)*100}%"></i></div></div><div>${st(h)}${status(h,t)==='hurt' && S.items.potion > 0 ? `<button class="btn secondary" style="margin-top:4px" data-heal="${h.id}">Give draught</button>` : ''}</div></div>`).join('');
     o += `<div class="row-h"><h3>In the taproom</h3><small>New faces in ${cd(S.recruitAt)}</small></div>`;
-    o += S.recruits.length ? S.recruits.map((h,i) => { const c = hireCost(h), full = live >= cap(); return `<div class="h">${faceHTML(h)}<div><b>${esc(h.name)}</b><small>${line(h)}: ${MOODS[h.mood].perk.toLowerCase()}</small><small>Good against ${ARCH[h.cls].good.map(p => PERILS[p].name.toLowerCase()).join(' and ')}</small></div><button class="btn secondary" data-hire="${i}" ${full||S.gold<c?'disabled':''}>${full ? 'No bed' : 'Hire ' + c + 'g'}</button></div>`; }).join('') : `<div class="empty">You hired everyone worth hiring. More will drift in.</div>`;
+    o += S.recruits.length ? S.recruits.map((h,i) => { const c = hireCost(h), full = live >= cap(); return `<div class="h">${faceHTML(h)}<div><b>${esc(h.name)}</b><small>${line(h)}</small><small>${perk(h)}</small><small>Good against ${ARCH[h.cls].good.map(p => PERILS[p].name.toLowerCase()).join(' and ')}</small></div><button class="btn secondary" data-hire="${i}" ${full||S.gold<c?'disabled':''}>${full ? 'No bed' : 'Hire ' + c + 'g'}</button></div>`; }).join('') : `<div class="empty">You hired everyone worth hiring. More will drift in.</div>`;
     if(S.wall.length) o += `<div class="row-h"><h3>Remembered</h3></div><p class="wall">${S.wall.map(esc).join(', ')}</p>`;
     return o;
   },
@@ -1229,9 +1305,9 @@ const VIEWS = {
   },
   hall(){
     let h = `<div class="row-h"><h3>The hall</h3><small>One building job at a time</small></div>`;
-    for(const u of UPGRADES){ if(S.up[u.id]){ h += `<div class="ucard"><b>${u.name}</b><p>${u.desc}</p><span class="chip ok" style="grid-column:2;grid-row:1">Built</span></div>`; continue; }
-      const now_ = S.build && S.build.id === u.id, lock = u.needs && !S.up[u.needs];
-      h += `<div class="ucard"><b>${u.name}</b><p>${u.desc} Takes ${len(u.dur)} to build.</p>` + (now_ ? `<span class="chip t" style="grid-column:2;grid-row:1">${cd(S.build.end)}</span>` : `<button class="btn secondary" data-up="${u.id}" ${S.build||lock||S.gold<u.cost?'disabled':''}>${lock ? 'Bunk first' : u.cost + 'g'}</button>`) + `</div>`; }
+    for(const u of UPGRADES){ const lv = S.up[u.id] || 0, nx = nextUp(u), on = S.build && S.build.id === u.id, lock = u.needs && !S.up[u.needs];
+      const dots = u.levels.length > 1 ? `<span class="lv" aria-label="Level ${lv} of ${u.levels.length}">${u.levels.map((_,i) => `<i class="${i<lv?'on':''}"></i>`).join('')}</span>` : '';
+      h += `<div class="ucard"><b>${u.name}${dots}</b><p>${lv ? `Now: ${u.levels[lv-1].desc.charAt(0).toLowerCase() + u.levels[lv-1].desc.slice(1)}` : ''}${nx ? `${lv ? '<br>Next: ' + nx.desc.charAt(0).toLowerCase() + nx.desc.slice(1) : nx.desc} Takes ${len(nx.dur)} to build.` : ''}</p>` + (on ? `<span class="chip t" style="grid-column:2;grid-row:1">${cd(S.build.end)}</span>` : nx ? `<button class="btn secondary" data-up="${u.id}" ${S.build||lock||S.gold<nx.cost?'disabled':''}>${lock ? 'Bunk first' : nx.cost.toLocaleString('en-US') + 'g'}</button>` : `<span class="chip ok" style="grid-column:2;grid-row:1">Finished</span>`) + `</div>`; }
     h += `<div class="row-h"><h3>Test hourglass</h3></div><p class="note" style="margin:0">Only in this prototype: push the guild's clock forward so you can see a whole day in a few minutes.</p><div class="glass">${[[5,'+5 min'],[60,'+1 h'],[240,'+4 h'],[480,'+8 h']].map(([m,l]) => `<button class="btn ghost" data-skip="${m}">${l}</button>`).join('')}</div>`;
     h += `<button class="link-btn" data-how="1">How to play</button> <button class="link-btn" data-reset="1">Start over</button>`; return h;
   },
@@ -1302,8 +1378,8 @@ function raven(id){
   const m = S.trips.find(x => x.id === id); if(!m || !waiting(m)) return; const r = RAVENS[m.raven.i], h = hero(m.lead), o = k => `<button class="btn secondary" data-ans="${k}" data-m="${m.id}">${r[k].l}<small>${r[k].s}</small></button>`; sfx('pop');
   card(`<h1 style="font-size:28px;margin-top:0">A raven from ${esc(h.name)}</h1><div class="faces">${m.party.map(hero).filter(Boolean).map(faceHTML).join('')}</div><p class="lead">\u201c${r.text}\u201d</p><div class="opts">${o('a')}${o('b')}</div><p class="note">No answer in ${cd(m.raven.until)}, and ${esc(h.name)}, who is ${MOODS[h.mood].label.toLowerCase()}, will choose \u201c${r[favours(m)].l}\u201d.</p><div class="card-actions"><button class="btn ghost" data-ok="1">Decide later</button></div>`);
 }
-const how = () => card(`<h1>How it works</h1><p>You run the Adventurers\u2019 Guild across the lane from Hollowmere Curios. Everything here takes real time, and all of it goes on while the page is closed.</p><ol><li>Pick a contract, then a party. Answer each peril with someone who knows it, or with an item from next door.</li><li>Send them out. Short jobs take minutes. Overnight ones are for when you go to bed.</li><li>Halfway there they may send a raven. Answer it, or the leader decides by temperament.</li><li>Welcome them home for the pay and the story. Then they need rest, and sometimes a bed.</li></ol><p class="goal">Renown opens the Barrowdeep, five descents below the hills. Someone has been leaving chalk marks on the stairs.</p><div class="card-actions"><button class="btn primary wide" data-ok="1">Got it</button></div>`);
-function renownCard(){ const d = DEEP[S.deep]; card(`<h1>Renown</h1><p class="repnow">The guild has <b>${S.rep.toFixed(2)}</b> of 5 stars, from ${S.done} finished contract${S.done===1?'':'s'}.</p><ul class="tiers">${[[1.5,'Nobles come looking for work.'],...DEEP.map(d => [d.rep,'Barrowdeep: ' + d.title + '.'])].sort((a,b) => a[0]-b[0]).map(([a,x]) => `<li class="${S.rep>=a?'on':''}"><b>${a.toFixed(1)}</b><span>${x}</span></li>`).join('')}</ul><p class="note">Better renown brings harder, better paid contracts and stronger recruits. Finished jobs raise it, longer ones more. Disasters lower it.</p><div class="card-actions"><button class="btn primary wide" data-ok="1">Close</button></div>`); }
+const how = () => card(`<h1>How it works</h1><p>You run the Adventurers\u2019 Guild across the lane from Hollowmere Curios. Everything here takes real time, and all of it goes on while the page is closed.</p><ol><li>Pick a contract, then a party. Answer each peril with someone who knows it, or with an item from next door.</li><li>Send them out. Short jobs take minutes. Overnight ones are for when you go to bed.</li><li>On the way they may send a raven, or two on a long trip. Answer it, or the leader decides by temperament.</li><li>Welcome them home for the pay and the story. Then they need rest, and sometimes a bed. Every five levels a hero gains a rank, which sharpens their skills and temperament.</li></ol><p class="goal">Renown opens the Barrowdeep, ten descents below the hills. Someone has been leaving chalk marks on the stairs.</p><div class="card-actions"><button class="btn primary wide" data-ok="1">Got it</button></div>`);
+function renownCard(){ const d = DEEP[S.deep]; card(`<h1>Renown</h1><p class="repnow">The guild has <b>${S.rep.toFixed(2)}</b> of 5 stars, from ${S.done} finished contract${S.done===1?'':'s'}.</p><ul class="tiers">${[[1.5,'Nobles come looking for work.'],[2.5,'Grander contracts reach the board.'],...DEEP.map(d => [d.rep,'Barrowdeep: ' + d.title + '.'])].sort((a,b) => a[0]-b[0]).map(([a,x]) => `<li class="${S.rep>=a?'on':''}"><b>${a.toFixed(1)}</b><span>${x}</span></li>`).join('')}</ul><p class="note">Better renown brings harder, better paid contracts and stronger recruits. Finished jobs raise it, longer ones more. Disasters lower it.</p><div class="card-actions"><button class="btn primary wide" data-ok="1">Close</button></div>`); }
 function winCard(){ sfx('bell'); card(`<h1>Aunt Wren comes up</h1><p>She has soot on her nose and a crown in her apron pocket. She looks at the hall, at the bunks, at the people asleep by the fire.</p><p>\u201cThe barrow king and I had an agreement,\u201d she says. \u201cHe kept his dead downstairs. I kept him in candles. It is all paid up now.\u201d</p><p>Then she crosses the lane to see what you have done with her shop.</p><p class="goal">The Barrowdeep is quiet. The guild, and the contracts, go on.</p><div class="card-actions"><button class="btn primary wide" data-ok="1">Put the kettle on</button></div>`); }
 
 /* ---------------- wiring ---------------- */
@@ -1338,7 +1414,7 @@ function wire(){
     else if(d.sell){ if(S.items[d.sell] > 0){ S.items[d.sell]--; S.gold += Math.round(ITEMS[d.sell].base*.6); sfx('coin'); save(); draw(); } }
     else if(d.hire){ const h = S.recruits[+d.hire], c = hireCost(h); if(S.gold >= c && S.heroes.length < cap()){ S.gold -= c; S.recruits.splice(+d.hire,1); S.heroes.push(h); sfx('bell'); save(); draw(); toast(`<b>${esc(h.name)}</b> takes a bunk`); } }
     else if(d.heal){ const h = hero(d.heal); if(h && S.items.potion > 0){ S.items.potion--; h.wound = 0; sfx('pop'); save(); draw(); toast(`<b>${esc(h.name)}</b> is back on their feet`); } }
-    else if(d.up){ const u = UPGRADES.find(u => u.id === d.up); if(!S.build && S.gold >= u.cost){ S.gold -= u.cost; S.build = {id:u.id, end:now()+u.dur}; sfx('coin'); save(); draw(); } }
+    else if(d.up){ const u = UPGRADES.find(u => u.id === d.up), nx = nextUp(u); if(nx && !S.build && S.gold >= nx.cost){ S.gold -= nx.cost; S.build = {id:u.id, end:now()+nx.dur}; sfx('coin'); save(); draw(); } }
     else if(d.skip){ S.skew += d.skip*MIN; quiet = true; step(now()); quiet = false; const n = S.trips.filter(m => m.res).length; sfx('pop'); save(); draw(); toast(`It is now <b>${clockAt(now())}</b>${n ? `. ${n} ${n>1?'parties':'party'} home` : ''}`); }
     else if(d.reset){ if(Date.now() - armed > 4000){ armed = Date.now(); b.textContent = 'Tap again to lose everything'; b.style.color = 'var(--rose)'; } else { tab = 'quests'; enter(newState()); } }
   });
@@ -1364,7 +1440,7 @@ function start(data){
   if(data && data.playing && saved) enter(saved);
   requestAnimationFrame(t => { lastT = t; frame(t); }); linkCloud(adopt);
 }
-if(location.hash === '#dev') window.guildDev = {get S(){ return S; }, set S(v){ S = v; }, newState, step, now, depart, claim, computeOdds, answer, deepQuest, DEEP, UPGRADES, makeHero, hero, status, cap, maxTrips, maxParty, hireCost, draw, enter, need, setView, home, raven, waiting, quests, ITEM_FOR, ITEMS, ARCH, TYPES, setPlaying(v){ playing = v; }};
+if(location.hash === '#dev') window.guildDev = {get S(){ return S; }, set S(v){ S = v; }, newState, step, now, depart, claim, computeOdds, answer, deepQuest, DEEP, UPGRADES, makeHero, hero, status, cap, maxTrips, maxParty, hireCost, draw, enter, need, setView, home, raven, waiting, quests, nextUp, answer, waiting, RAVENS, ITEM_FOR, ITEMS, ARCH, TYPES, setPlaying(v){ playing = v; }};
 window.claude?.hot?.snapshot?.(() => S ? {save:JSON.parse(JSON.stringify(S)), playing} : {});
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
