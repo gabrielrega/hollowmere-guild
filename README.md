@@ -26,3 +26,7 @@ The **test hourglass** at the foot of the Hall tab pushes the guild's clock forw
 - **Balance** lives in `payFor`, `computeOdds`, `resolve`, `TIERS`, `UPGRADES` and `DEEP`.
 - **Saves** go to local storage. When the page runs as a claude.ai artifact it also tries to sync the save to the player's account; elsewhere that part does nothing.
 - Opening the page with `#dev` exposes `guildDev` in the console.
+
+## License
+
+[MIT NON-AI License](LICENSE): use, change and share it freely, including commercially, but not for training or improving machine learning models or in any dataset made for that. Because of that restriction it is source-available rather than open source as the OSI defines it. three.js and the fonts keep their own licenses.
