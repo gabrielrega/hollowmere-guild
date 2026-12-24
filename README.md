@@ -30,4 +30,6 @@ The **test hourglass** at the foot of the Hall tab pushes the guild's clock forw
 
 ## License
 
-[MIT NON-AI License](LICENSE): use, change and share it freely, including commercially, but not for training or improving machine learning models or in any dataset made for that. Because of that restriction it is source-available rather than open source as the OSI defines it. three.js and the fonts keep their own licenses.
+Source-available, not open source: see [LICENSE.md](LICENSE.md). You may read, play, change and share it for noncommercial purposes. Selling it or using it commercially needs a separate license, and using it to train or improve AI models, or in datasets for that, is not allowed. The terms are the PolyForm Noncommercial License 1.0.0 plus that AI condition. three.js and the fonts keep their own licenses.
+
+Versions up to commit `9118988` were released under the MIT NON-AI License and stay available under it.
