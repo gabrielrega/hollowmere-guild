@@ -28,6 +28,8 @@ The **test hourglass** at the foot of the Hall tab pushes the guild's clock forw
 - **Saves** go to local storage. When the page runs as a claude.ai artifact it also tries to sync the save to the player's account; elsewhere that part does nothing.
 - Opening the page with `#dev` exposes `guildDev` in the console.
 
+The shortcut icon is `icons/icon.svg`; the PNGs beside it are rendered from it, and `manifest.webmanifest` names the installed app.
+
 ## License
 
 Source-available, not open source: see [LICENSE.md](LICENSE.md). You may read, play, change and share it for noncommercial purposes. Selling it or using it commercially needs a separate license, and using it to train or improve AI models, or in datasets for that, is not allowed. The terms are the PolyForm Noncommercial License 1.0.0 plus that AI condition. three.js and the fonts keep their own licenses.

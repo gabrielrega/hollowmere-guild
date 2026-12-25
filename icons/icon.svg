@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" shape-rendering="geometricPrecision">
+<!-- Hollowmere Guild: a raven bringing a letter from the road -->
+<rect width="512" height="512" fill="#e3b55e"/>
+<path fill="#edc678" d="M0 0H512L256 190Z"/><path fill="#d9a64c" d="M512 0V300L256 190Z"/><path fill="#e8bd69" d="M0 0V330L256 190Z"/>
+<path fill="#c98f3c" d="M0 330L256 420V512H0Z"/><path fill="#bd8334" d="M512 300L256 420V512H512Z"/>
+<circle cx="262" cy="232" r="150" fill="#f6dfa4"/>
+<!-- branch -->
+<path fill="#5d3f22" d="M84 398L250 386L432 402L428 420L250 412L88 418Z"/><path fill="#7a5530" d="M84 398L250 386L432 402L250 398Z"/>
+<!-- legs -->
+<path fill="none" stroke="#2a2116" stroke-width="11" stroke-linecap="round" d="M250 346L256 390M290 338L294 390"/>
+<!-- tail, body, head -->
+<path fill="#243f41" stroke="#243f41" stroke-width="2" d="M234 142L262 106L304 98L340 122L346 166L318 214L346 262L334 322L290 354L228 352L160 306L176 228Z"/>
+<path fill="#16292b" d="M170 292L92 366L112 386L228 350Z"/>
+<path fill="#1f3a3c" d="M234 142L176 228L160 306L228 352L300 262Z"/>
+<path fill="#28494a" d="M234 142L318 214L346 262L300 262Z"/>
+<path fill="#1a3133" d="M346 262L334 322L290 354L228 352L300 262Z"/>
+<path fill="#315a59" d="M234 142L262 106L304 98L318 214Z"/>
+<path fill="#28494a" d="M304 98L340 122L346 166L318 214Z"/>
+<!-- wing -->
+<path fill="#3d6f6b" d="M214 196L282 236L244 276L186 262Z"/>
+<path fill="#2d5452" d="M186 262L244 276L216 322L146 330Z"/>
+<path fill="#203d3e" d="M282 236L276 296L216 322L244 276Z"/>
+<!-- beak -->
+<path fill="#4a4840" d="M340 122L408 160L344 152Z"/><path fill="#2a2820" d="M344 152L408 160L346 176Z"/>
+<circle cx="314" cy="136" r="11" fill="#f6dfa4"/><circle cx="316" cy="136" r="5" fill="#111919"/>
+<!-- letter -->
+<g transform="translate(388 206) rotate(12)"><path fill="#fff6e0" d="M-50 -38H50V38H-50Z"/><path fill="#e2d2ac" d="M-50 38L-6 -2H6L50 38Z"/><path fill="#cdb98c" d="M-50 -38L0 12L50 -38Z"/><path fill="#f7ecd0" d="M-50 -38L0 4L50 -38Z"/><circle cy="6" r="15" fill="#c94f3f"/><circle cx="-3" cy="3" r="6" fill="#e2725f"/></g>
+<path fill="#4a4840" d="M360 134L408 160L372 158Z"/>
+</svg>
