@@ -402,12 +402,12 @@ const PERILS = {
 };
 const ARCH = {
   knight:{label:'Knight', plural:'Knights', names:['Ser Aldric','Dame Brisa','Ser Oswin','Dame Ilka','Ser Tobin','Dame Orla','Ser Wick','Dame Hesper'], good:['bandit','brute'], body:0x8a96a0, trim:0x7a2632, skin:0xe8b996, hat:'helm'},
-  mage:{label:'Mage', plural:'Mages', names:['Velloran','Ysolde','Old Marrow','Quill','Sabeth','Tansy Vell','Orrin Pale','Mistress Ide'], good:['hex','dead'], body:0x4b3a78, trim:0xd8b25a, skin:0xf0cfa8, hat:'cone'},
+  mage:{label:'Mage', plural:'Mages', names:['Velloran','Ysolde','Quill','Sabeth','Tansy Vell','Orrin Pale','Mistress Ide'], good:['hex','dead'], body:0x4b3a78, trim:0xd8b25a, skin:0xf0cfa8, hat:'cone'},
   ranger:{label:'Ranger', plural:'Rangers', names:['Fenn','Kesh','Lark','Rowan','Wil Ashby','Sorrel','Jory','Hazel Tarn'], good:['beast','trap'], body:0x456a3e, trim:0x7a5432, skin:0xc99a72, hat:'hood'},
   farmer:{label:'Farmer', plural:'Farmers', names:['Goodwife Nell','Tam','Petra','Hob','Old Bess','Wat','Marjoram Pye','Young Clem'], good:['fever','beast'], body:0x9a7b4f, trim:0x5b4a33, skin:0xe2a982, hat:'straw'},
-  noble:{label:'Noble', plural:'Nobles', names:['Lady Corvane','Lord Pim','Lady Wisteria','Lord Averil','The Dowager Finch','Lady Isaura'], good:['bandit','dead'], body:0x7a2236, trim:0xe0b25a, skin:0xf3d6bd, hat:'crown', cost:1.5},
+  noble:{label:'Noble', plural:'Nobles', names:['Lord Pim','Lady Wisteria','Lord Averil','The Dowager Finch','Lady Isaura'], good:['bandit','dead'], body:0x7a2236, trim:0xe0b25a, skin:0xf3d6bd, hat:'crown', cost:1.5},
   dwarf:{label:'Dwarf', plural:'Dwarves', names:['Brann','Hilda Stonebrow','Durgo','Magda Flint','Torvi','Old Gann','Brea Coalhand'], good:['dark','brute'], body:0x6b4a2e, trim:0x8d99a3, skin:0xd99b7a, hat:'dwarf', scale:0.82},
-  goblin:{label:'Goblin', plural:'Goblins', names:['Snikt','Grizzle','Mother Nib','Pock','Mudge','Little Ratch','Uncle Spoon'], good:['trap','dark'], body:0x5a4a3a, trim:0x9b3b2f, skin:0x7fae4a, hat:'goblin', scale:0.72, cost:0.8},
+  goblin:{label:'Goblin', plural:'Goblins', names:['Grizzle','Mother Nib','Pock','Mudge','Little Ratch','Uncle Spoon'], good:['trap','dark'], body:0x5a4a3a, trim:0x9b3b2f, skin:0x7fae4a, hat:'goblin', scale:0.72, cost:0.8},
 };
 /* The customer moods of Curios, now as temperaments. The leader's temperament answers a raven you leave unread. */
 const MOODS = {
@@ -744,10 +744,14 @@ async function pushCloud(){
   cloudBusy = false; if(S.saved > stamp && !cloudT) cloudT = setTimeout(pushCloud, 4000);
 }
 const valid = s => s && s.v === 1 && Array.isArray(s.heroes) && Array.isArray(s.trips) ? migrate(s) : null;
+/* Neighbours with a life of their own in the other games. They are not for hire. */
+const LOCALS = ['Old Marrow','Lady Corvane','Snikt'];
 /* Saves from the first prototype had five descents; put each on the stair it now stands for. */
 function migrate(s){
   if(!s) return s; if(!s.recent) s.recent = []; if(!s.heard) s.heard = [];
   if(!s.dv){ s.dv = 2; s.deep = [0,1,3,5,8,10][s.deep] || 0; for(const m of s.trips) if(m.q.deep != null){ m.q.deep = [0,2,4,7,9][m.q.deep]; } }
+  /* Anyone already hired stays. A local still waiting in the taproom gives the place to someone else. */
+  for(const h of s.recruits || []) if(LOCALS.includes(h.name)){ const taken = [...s.heroes, ...s.recruits].map(x => x.name).concat(s.wall || []); h.name = pick(ARCH[h.cls].names.filter(n => !taken.includes(n))) || pick(ARCH[h.cls].names) + ' the Younger'; }
   return s;
 }
 function loadSave(){ try{ return valid(JSON.parse(localStorage.getItem(KEY))); }catch(e){ return null; } }
