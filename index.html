@@ -558,10 +558,13 @@ const maxTrips = () => 2 + (S.up.map || 0);
 const maxParty = () => 3 + (S.up.table || 0);
 const hero = id => S.heroes.find(h => h.id === id);
 
+/* The people the other games know by name: one temperament each, and they always find their way home. */
+const REGULARS = {'Dame Brisa':'proud', 'Fenn':'eager', 'Tam':'steady', 'Petra':'eager', 'Brann':'tight', 'Hilda Stonebrow':'proud'};
 function makeHero(cls, lvl, name, mood){
   const used = S ? [...S.heroes, ...S.recruits].map(h => h.name) : [];
   const free = ARCH[cls].names.filter(n => !used.includes(n) && !(S && S.wall.includes(n)));
-  return {id:newId(), cls, name: name || (free.length ? pick(free) : pick(ARCH[cls].names) + ' the Younger'), mood: mood || pick(Object.keys(MOODS)), lvl, xp:0, trips:0, tint:+rnd(-1,1).toFixed(2), rest:0, wound:0};
+  name = name || (free.length ? pick(free) : pick(ARCH[cls].names) + ' the Younger');
+  return {id:newId(), cls, name, mood: mood || REGULARS[name] || pick(Object.keys(MOODS)), lvl, xp:0, trips:0, tint:+rnd(-1,1).toFixed(2), rest:0, wound:0};
 }
 function status(h, t){
   t = t || now();
@@ -723,7 +726,11 @@ function step(t){
   }
   if(S.build && t >= S.build.end){ S.up[S.build.id] = (S.up[S.build.id] || 0) + 1; const u = UPGRADES.find(u => u.id === S.build.id); S.build = null; changed = true; emit('built', u); }
   const searching = id => S.trips.some(m => !m.res && m.q.rescue === id);
-  for(const h of S.heroes.slice()) if(h.lost && t >= h.lost && !searching(h.id)){ S.heroes = S.heroes.filter(x => x !== h); S.rescues = S.rescues.filter(r => r.rescue !== h.id); S.wall.push(h.name); changed = true; emit('gone', h); }
+  for(const h of S.heroes.slice()) if(h.lost && t >= h.lost && !searching(h.id)){
+    S.rescues = S.rescues.filter(r => r.rescue !== h.id); changed = true;
+    if(REGULARS[h.name]){ h.wound = h.lost + 24*HOUR / (1 + (S.up.infirm || 0)); h.lost = 0; h.rest = 0; emit('back', h); }
+    else { S.heroes = S.heroes.filter(x => x !== h); S.wall.push(h.name); emit('gone', h); }
+  }
   if(changed){ dirty = true; save(); }
 }
 const hireCost = h => Math.round((35 + 40 * h.lvl) * (ARCH[h.cls].cost || 1));
@@ -750,6 +757,9 @@ const LOCALS = ['Old Marrow','Lady Corvane','Snikt'];
 function migrate(s){
   if(!s) return s; if(!s.recent) s.recent = []; if(!s.heard) s.heard = [];
   if(!s.dv){ s.dv = 2; s.deep = [0,1,3,5,8,10][s.deep] || 0; for(const m of s.trips) if(m.q.deep != null){ m.q.deep = [0,2,4,7,9][m.q.deep]; } }
+  /* A regular is never lost for good: take the name off the wall, so they can turn up in the taproom again. */
+  s.wall = (s.wall || []).filter(n => !REGULARS[n]);
+  for(const h of s.recruits || []) if(REGULARS[h.name]) h.mood = REGULARS[h.name];
   /* Anyone already hired stays. A local still waiting in the taproom gives the place to someone else. */
   for(const h of s.recruits || []) if(LOCALS.includes(h.name)){ const taken = [...s.heroes, ...s.recruits].map(x => x.name).concat(s.wall || []); h.name = pick(ARCH[h.cls].names.filter(n => !taken.includes(n))) || pick(ARCH[h.cls].names) + ' the Younger'; }
   return s;
@@ -1391,7 +1401,7 @@ function renownCard(){ const d = DEEP[S.deep]; card(`<h1>Renown</h1><p class="re
 function winCard(){ sfx('bell'); card(`<h1>Aunt Wren comes up</h1><p>She has soot on her nose and a crown in her apron pocket. She looks at the hall, at the bunks, at the people asleep by the fire.</p><p>\u201cThe barrow king and I had an agreement,\u201d she says. \u201cHe kept his dead downstairs. I kept him in candles. It is all paid up now.\u201d</p><p>Then she crosses the lane to see what you have done with her shop.</p><p class="goal">The Barrowdeep is quiet. The guild, and the contracts, go on.</p><div class="card-actions"><button class="btn primary wide" data-ok="1">Put the kettle on</button></div>`); }
 
 /* ---------------- wiring ---------------- */
-emit = (k,o) => { if(!playing || quiet) return; if(k === 'raven'){ sfx('pop'); toast(`A raven from <b>${esc(hero(o.lead).name)}</b>`); } if(k === 'home'){ sfx('bell'); toast(`<b>${esc(o.q.title)}</b>: they are home`); } if(k === 'built'){ sfx('coin'); toast(`<b>${o.name}</b> is finished`); } if(k === 'gone') toast(`<b>${esc(o.name)}</b> was never found. The name goes on the wall.`); };
+emit = (k,o) => { if(!playing || quiet) return; if(k === 'raven'){ sfx('pop'); toast(`A raven from <b>${esc(hero(o.lead).name)}</b>`); } if(k === 'home'){ sfx('bell'); toast(`<b>${esc(o.q.title)}</b>: they are home`); } if(k === 'built'){ sfx('coin'); toast(`<b>${o.name}</b> is finished`); } if(k === 'back'){ sfx('bell'); toast(`<b>${esc(o.name)}</b> walked home, and would like some soup`); } if(k === 'gone') toast(`<b>${esc(o.name)}</b> was never found. The name goes on the wall.`); };
 let quiet = false;
 function catchUp(){
   const away = now() - ((S.lastSeen||Date.now()) + S.skew); quiet = true; step(now()); quiet = false;

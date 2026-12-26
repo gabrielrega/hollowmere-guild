@@ -11,7 +11,7 @@ Everything takes real time, and all of it goes on while the page is closed.
 - **Contracts** last from a minute to a whole night. Each has a strength and one to four perils. Grander ones arrive with renown.
 - **Parties.** Send up to three heroes (five in the end). Every peril is answered by certain peoples, or by one item from the Curios shop. The odds show before you send anyone.
 - **Ravens.** On the way a party may ask you to decide something, twice on long trips. If you don't answer, the leader decides by temperament.
-- **Coming home** brings pay, experience, a road diary, tiredness and sometimes wounds. In a disaster someone can go missing, and you have 30 hours to find them.
+- **Coming home** brings pay, experience, a road diary, tiredness and sometimes wounds. In a disaster someone can go missing, and you have 30 hours to find them. The six regulars the other games know by name are never lost for good: if nobody finds them, they walk home, and need a day in bed.
 - **Heroes** gain a rank every five levels, which sharpens their skills and temperament.
 - **The hall** grows with upgrades that take real time to build. Light in the hall follows your own clock.
 - **The Barrowdeep** is the long story: ten descents that open with renown.
